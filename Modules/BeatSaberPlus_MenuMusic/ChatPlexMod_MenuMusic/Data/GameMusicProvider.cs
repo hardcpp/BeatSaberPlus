@@ -227,7 +227,7 @@ namespace ChatPlexMod_MenuMusic.Data
                 if (!(l_Current.Value.previewMediaData is FileSystemPreviewMediaData l_FileSystemPreviewMediaData))
                     continue;
 
-                var l_Extension = Path.GetExtension(l_FileSystemPreviewMediaData._previewAudioClipPath).ToLower();
+                var l_Extension = Path.GetExtension(l_FileSystemPreviewMediaData._previewAudioClipPath)?.ToLowerInvariant();
                 if (l_Extension != ".egg" && l_Extension != ".ogg")
                     continue;
 
