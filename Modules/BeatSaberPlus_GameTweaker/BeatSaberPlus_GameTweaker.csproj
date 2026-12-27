@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-    <Import Project="$(MSBuildProjectFile).user" Condition="Exists('$(MSBuildProjectFile).user')"/>
+    <Import Project="$(MSBuildProjectFile).user" Condition="'$(BeatSaberDir)' == '' and Exists('$(MSBuildProjectFile).user')"/>
 
     <PropertyGroup>
         <ProjectGuid>{C1F6F190-4A2D-4C28-917B-9D2704E098F9}</ProjectGuid>
@@ -93,10 +93,6 @@
             <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\HMRendering.dll</HintPath>
             <Private>False</Private>
         </Reference>
-        <Reference Include="Interactable">
-            <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\Interactable.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
         <Reference Include="Menu.CommonLib">
             <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\Menu.CommonLib.dll</HintPath>
             <Private>False</Private>
@@ -114,7 +110,7 @@
             <Private>False</Private>
         </Reference>
         <Reference Include="Newtonsoft.Json">
-            <HintPath>$(BeatSaberDir)\Libs\Newtonsoft.Json.dll</HintPath>
+            <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\Newtonsoft.Json.dll</HintPath>
             <Private>False</Private>
         </Reference>
         <Reference Include="System"/>
@@ -165,7 +161,7 @@
     </ItemGroup>
     
     <ItemGroup>
-        <ProjectReference Include="..\..\ChatPlexSDK_BS\ChatPlexSDK_BS.csproj">
+        <ProjectReference Include="..\..\ChatPlexSDK-BS\ChatPlexSDK_BS.csproj">
             <Project>{84972bac-4faf-4da8-92ed-e3a735af0e92}</Project>
             <Name>ChatPlexSDK_BS</Name>
         </ProjectReference>

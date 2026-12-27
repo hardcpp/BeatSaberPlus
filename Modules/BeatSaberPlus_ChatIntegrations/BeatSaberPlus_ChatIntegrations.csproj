@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-    <Import Project="$(MSBuildProjectFile).user" Condition="Exists('$(MSBuildProjectFile).user')"/>
+    <Import Project="$(MSBuildProjectFile).user" Condition="'$(BeatSaberDir)' == '' and Exists('$(MSBuildProjectFile).user')"/>
 
     <PropertyGroup>
         <ProjectGuid>{90ACB2CE-005E-4FB1-9E4C-AF227E165440}</ProjectGuid>
@@ -34,6 +34,10 @@
         <WarningLevel>4</WarningLevel>
     </PropertyGroup>
 
+    <PropertyGroup Condition="!Exists('$(BeatSaberDir)\Plugins\Camera2.dll')">
+        <DefineConstants>$(DefineConstants);NO_CAMERA2</DefineConstants>
+    </PropertyGroup>
+
     <ItemGroup>
         <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.2">
             <PrivateAssets>all</PrivateAssets>
@@ -58,7 +62,7 @@
             <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\BeatSaber.ViewSystem.dll</HintPath>
             <Private>False</Private>
         </Reference>
-        <Reference Include="Camera2">
+        <Reference Include="Camera2" Condition="Exists('$(BeatSaberDir)\Plugins\Camera2.dll')">
             <HintPath>$(BeatSaberDir)\Plugins\Camera2.dll</HintPath>
             <Private>False</Private>
         </Reference>
@@ -86,7 +90,7 @@
             <Private>False</Private>
         </Reference>
         <Reference Include="Newtonsoft.Json">
-            <HintPath>$(BeatSaberDir)\Libs\Newtonsoft.Json.dll</HintPath>
+            <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\Newtonsoft.Json.dll</HintPath>
             <Private>False</Private>
         </Reference>
         <Reference Include="System"/>
@@ -143,7 +147,7 @@
     </ItemGroup>
     
     <ItemGroup>
-        <ProjectReference Include="..\..\ChatPlexSDK_BS\ChatPlexSDK_BS.csproj">
+        <ProjectReference Include="..\..\ChatPlexSDK-BS\ChatPlexSDK_BS.csproj">
             <Project>{84972bac-4faf-4da8-92ed-e3a735af0e92}</Project>
             <Name>ChatPlexSDK_BS</Name>
         </ProjectReference>

@@ -69,7 +69,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BeatSaberPlus_AudioTweaker"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BeatSaberPlusKick", "PrivateModules\BeatSaberPlusKick\BeatSaberPlusKick.csproj", "{3D1C4BE9-97FC-4DB2-BA3D-179D01417DAC}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ChatPlexSDK_BS", "ChatPlexSDK_BS\ChatPlexSDK_BS.csproj", "{84972BAC-4FAF-4DA8-92ED-E3A735AF0E92}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ChatPlexSDK_BS", "ChatPlexSDK-BS\ChatPlexSDK_BS.csproj", "{84972BAC-4FAF-4DA8-92ED-E3A735AF0E92}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{6A616A79-5E4B-4610-B1E4-CF409D236657}"
 	ProjectSection(SolutionItems) = preProject

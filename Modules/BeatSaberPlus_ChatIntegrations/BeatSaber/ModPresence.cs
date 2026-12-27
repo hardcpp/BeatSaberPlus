@@ -2,6 +2,9 @@
 {
     internal static class ModPresence
     {
+#if NO_CAMERA2
+        internal static bool Camera2 => false;
+#else
         private static bool? m_Camera2;
 
         ////////////////////////////////////////////////////////////////////////////
@@ -13,5 +16,6 @@
 
             return m_Camera2.Value;
         } }
+#endif
     }
 }
