@@ -211,21 +211,39 @@ namespace ChatPlexMod_MenuMusic
             return true;
         }
         /// <summary>
-        /// Apply the linear slider value only to our own music, never a level preview.
+        /// Apply the slider after a crossfade without changing the map's mixer gain.
         /// </summary>
-        private void ApplyPlaybackVolume()
+        internal void ApplyPlaybackVolume(SongPreviewPlayer p_Player)
         {
-            if (!m_PreviewPlayer || !m_CurrentMusicAudioClip || m_PreviewPlayer.activeAudioClip != m_CurrentMusicAudioClip)
+            if (!IsEnabled || CP_SDK.ChatPlexSDK.ActiveGenericScene != CP_SDK.EGenericScene.Menu
+                || !p_Player || p_Player._activeChannel < 0)
                 return;
 
-            var l_Volume = CP_SDK.ChatPlexSDK.GetModules().Any(x => x.Name == "Audio Tweaker")
-                ? 1f : Mathf.Clamp01(MMConfig.Instance.PlaybackVolume);
+            var l_IsMenuMusic = p_Player == m_PreviewPlayer && m_CurrentMusicAudioClip
+                && p_Player.activeAudioClip == m_CurrentMusicAudioClip;
+            if (!l_IsMenuMusic && !IsSongListPreview(p_Player))
+                return;
 
-            // SongPreviewPlayer divides by maxVolume when it lowers the active channel.
-            // Silence the channel before reducing its target to zero.
+            if (CP_SDK.ChatPlexSDK.GetModules().Any(x => x.Name == "Audio Tweaker"))
+                return;
+
+            var l_Volume = Mathf.Clamp01(MMConfig.Instance.PlaybackVolume);
+            // The controller divides by maxVolume. Silence it before reducing its target to zero.
             if (l_Volume == 0f)
-                m_PreviewPlayer._audioSourceControllers[m_PreviewPlayer._activeChannel].volume = 0f;
-            m_PreviewPlayer._volumeScale = l_Volume;
+                p_Player._audioSourceControllers[p_Player._activeChannel].volume = 0f;
+            p_Player._volumeScale = l_Volume;
+        }
+
+        private static bool IsSongListPreview(SongPreviewPlayer p_Player)
+        {
+            // The song list supplies a callback to release the preview clip. Results and
+            // practice also use this player, but their sounds must keep the game's volume.
+            if (!p_Player._transitionAfterDelay
+                || !p_Player._channelToFadeOutCallbackDictionary.TryGetValue(p_Player._activeChannel, out var l_Release))
+                return false;
+
+            var l_Owner = l_Release?.Method.DeclaringType;
+            return l_Owner == typeof(LevelCollectionViewController) || l_Owner?.DeclaringType == typeof(LevelCollectionViewController);
         }
         /// <summary>
         /// Update playback volume
@@ -233,7 +251,8 @@ namespace ChatPlexMod_MenuMusic
         /// <param name="p_FromConfig">From config?</param>
         internal void UpdatePlaybackVolume(bool p_FromConfig)
         {
-            ApplyPlaybackVolume();
+            if (TryGetPreviewPlayer())
+                ApplyPlaybackVolume(m_PreviewPlayer);
 
             if (p_FromConfig && m_PlayerFloatingPanelView != null && m_PlayerFloatingPanelView)
                 m_PlayerFloatingPanelView.UpdateVolume();
@@ -560,7 +579,6 @@ namespace ChatPlexMod_MenuMusic
 
                         // CrossfadeTo takes mixer gain in dB and resets the player's linear scale.
                         m_PreviewPlayer.CrossfadeTo(m_CurrentMusicAudioClip, AudioManager.kDefaultMusicVolume, l_StartTime, -1f, null);
-                        ApplyPlaybackVolume();
 
                         m_BackupTimeClip    = m_CurrentMusicAudioClip;
                         m_BackupTime        = l_StartTime;
@@ -614,52 +632,41 @@ namespace ChatPlexMod_MenuMusic
                     yield break;
                 }
 
-                var l_ChannelsController = m_PreviewPlayer._audioSourceControllers;
-                if (l_ChannelsController != null)
+                // Fading or muted channels can still hold the previous track during a map preview.
+                var l_ActiveChannel = m_PreviewPlayer._activeChannel;
+                if (l_ActiveChannel >= 0 && m_PreviewPlayer.activeAudioClip == m_CurrentMusicAudioClip)
                 {
-                    for (var l_I = 0; l_I < l_ChannelsController.Length; ++l_I)
+                    var l_Channel = m_PreviewPlayer._audioSourceControllers[l_ActiveChannel].audioSource;
+                    if (!m_IsPaused && !l_Channel.isPlaying)
+                        l_Channel.UnPause();
+
+                    if (l_Channel.isPlaying)
                     {
-                        var l_ChannelController = l_ChannelsController[l_I];
-                        var l_Channel           = l_ChannelController.audioSource;
-
-                        if (!m_IsPaused
-                            && !l_Channel.isPlaying
-                            && l_Channel.clip == m_CurrentMusicAudioClip
-                            && Array.IndexOf(l_ChannelsController, l_ChannelController) == m_PreviewPlayer._activeChannel)
+                        if (m_BackupTimeClip == null || m_BackupTimeClip != m_CurrentMusicAudioClip)
                         {
-                            l_Channel.UnPause();
+                            m_BackupTimeClip = m_CurrentMusicAudioClip;
+                            m_BackupTime     = l_Channel.time;
                         }
+                        else if (Mathf.Abs(l_Channel.time - m_BackupTime) > 1f)
+                            l_Channel.time = m_BackupTime;
+                        else
+                            m_BackupTime = l_Channel.time;
 
-                        if (l_Channel.isPlaying && l_Channel.clip == m_CurrentMusicAudioClip)
+                        if (m_IsPaused)
+                            l_Channel.Pause();
+
+                        if (Mathf.Abs(p_EndTime - l_Channel.time) < (MMConfig.Instance.LoopCurrentMusic ? l_Interval : 3f))
                         {
-                            if (m_BackupTimeClip == null || m_BackupTimeClip != m_CurrentMusicAudioClip)
+                            if (MMConfig.Instance.LoopCurrentMusic && l_Channel.clip.length >= 10f)
                             {
-                                m_BackupTimeClip = m_CurrentMusicAudioClip;
-                                m_BackupTime     = l_Channel.time;
+                                l_Channel.time = 0f;
+                                m_BackupTime   = 0f;
                             }
-                            else if (Mathf.Abs(l_Channel.time - m_BackupTime) > 1f)
-                                l_Channel.time = m_BackupTime;
                             else
-                                m_BackupTime = l_Channel.time;
-
-                            if (m_IsPaused)
-                                l_Channel.Pause();
-                            else
-                                ApplyPlaybackVolume();
-
-                            if (Mathf.Abs(p_EndTime - l_Channel.time) < (MMConfig.Instance.LoopCurrentMusic ? l_Interval : 3f))
                             {
-                                if (MMConfig.Instance.LoopCurrentMusic && l_Channel.clip.length >= 10f)
-                                {
-                                    l_Channel.time = 0f;
-                                    m_BackupTime   = 0f;
-                                }
-                                else
-                                {
-                                    m_WaitAndPlayNextSongCoroutine = null;
-                                    StartNextMusic();
-                                    yield break;
-                                }
+                                m_WaitAndPlayNextSongCoroutine = null;
+                                StartNextMusic();
+                                yield break;
                             }
                         }
                     }
