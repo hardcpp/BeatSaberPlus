@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-    <Import Project="$(MSBuildProjectFile).user" Condition="Exists('$(MSBuildProjectFile).user')"/>
+    <Import Project="$(MSBuildProjectFile).user" Condition="'$(BeatSaberDir)' == '' and Exists('$(MSBuildProjectFile).user')"/>
 
     <PropertyGroup>
         <ProjectGuid>{BFE64437-FBB4-4002-863B-42DAFB451F86}</ProjectGuid>
@@ -16,7 +16,7 @@
         <FrameworkPathOverride>$(BeatSaberDir)\Beat Saber_Data\Managed</FrameworkPathOverride>
         <MarkPackageReferencesAsExternallyResolved>false</MarkPackageReferencesAsExternallyResolved>
     </PropertyGroup>
-    
+
     <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
         <DebugSymbols>true</DebugSymbols>
         <Optimize>false</Optimize>
@@ -44,12 +44,16 @@
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
     </ItemGroup>
-    
+
     <ItemGroup>
         <Reference Include="mscorlib"/>
         <Reference Include="netstandard"/>
-        
-        <Reference Include="DataModels" Publicize="true">
+
+        <Reference Include="BeatSaber.Audio.Common">
+            <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\BeatSaber.Audio.Common.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="0Harmony">
             <HintPath>$(BeatSaberDir)\Libs\0Harmony.dll</HintPath>
             <Private>False</Private>
         </Reference>
@@ -128,7 +132,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\..\ChatPlexSDK_BS\ChatPlexSDK_BS.csproj">
+        <ProjectReference Include="..\..\ChatPlexSDK-BS\ChatPlexSDK_BS.csproj">
             <Project>{84972bac-4faf-4da8-92ed-e3a735af0e92}</Project>
             <Name>ChatPlexSDK_BS</Name>
         </ProjectReference>

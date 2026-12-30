@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-    <Import Project="$(MSBuildProjectFile).user" Condition="Exists('$(MSBuildProjectFile).user')"/>
+    <Import Project="$(MSBuildProjectFile).user" Condition="'$(BeatSaberDir)' == '' and Exists('$(MSBuildProjectFile).user')"/>
 
     <PropertyGroup>
         <ProjectGuid>{9F8AE720-7BB7-4AE2-8737-78618F85FB8C}</ProjectGuid>
@@ -16,7 +16,7 @@
         <FrameworkPathOverride>$(BeatSaberDir)\Beat Saber_Data\Managed</FrameworkPathOverride>
         <MarkPackageReferencesAsExternallyResolved>false</MarkPackageReferencesAsExternallyResolved>
     </PropertyGroup>
-    
+
     <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
         <DebugSymbols>true</DebugSymbols>
         <Optimize>false</Optimize>
@@ -91,12 +91,12 @@
             <Private>False</Private>
         </Reference>
     </ItemGroup>
-    
+
     <ItemGroup>
-        <ProjectReference Include="..\..\ChatPlexSDK_BS\ChatPlexSDK_BS.csproj">
+        <ProjectReference Include="..\..\ChatPlexSDK-BS\ChatPlexSDK_BS.csproj">
             <Project>{84972bac-4faf-4da8-92ed-e3a735af0e92}</Project>
             <Name>ChatPlexSDK_BS</Name>
         </ProjectReference>
     </ItemGroup>
-    
+
 </Project>

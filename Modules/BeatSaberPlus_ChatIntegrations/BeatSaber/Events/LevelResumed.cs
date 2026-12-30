@@ -86,7 +86,7 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Events
         protected override sealed void BuildProvidedValues(ChatPlexMod_ChatIntegrations.Models.EventContext p_Context)
         {
             var l_LevelData     = p_Context.CustomData as CP_SDK_BS.Game.LevelData;
-            string l_GameMode   = l_LevelData.Data.beatmapKey.beatmapCharacteristic.serializedName;
+            string l_GameMode   = l_LevelData.Data.beatmapKey.characteristic.SerializedName();
             string l_Difficulty = l_LevelData.Data.beatmapKey.difficulty.Name();
             string l_SongName   = l_LevelData.Data.beatmapLevel.allMappers.FirstOrDefault() + " - " + l_LevelData.Data.beatmapLevel.songName;
 

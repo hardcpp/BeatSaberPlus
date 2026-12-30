@@ -1,6 +1,4 @@
-﻿//#define NO_CAMERA2
-
-using CP_SDK.XUI;
+﻿using CP_SDK.XUI;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;

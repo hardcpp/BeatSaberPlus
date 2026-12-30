@@ -7,11 +7,15 @@
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        internal static bool Camera2 { get {
-            if (!m_Camera2.HasValue)
-                m_Camera2 = IPA.Loader.PluginManager.GetPluginFromId("Camera2") != null;
+        internal static bool Camera2
+        {
+            get
+            {
+                if (!m_Camera2.HasValue)
+                    m_Camera2 = IPA.Loader.PluginManager.GetPluginFromId("Camera2") != null;
 
-            return m_Camera2.Value;
-        } }
+                return m_Camera2.Value;
+            }
+        }
     }
 }

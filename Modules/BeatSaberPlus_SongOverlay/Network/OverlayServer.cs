@@ -288,7 +288,7 @@ namespace BeatSaberPlus_SongOverlay.Network
                     l_WorkingMapInfo.BSRKey     = "";
                 }
 
-                l_WorkingMapInfo.characteristic = l_Map.Data.beatmapKey.beatmapCharacteristic.serializedName.ToString();
+                l_WorkingMapInfo.characteristic = l_Map.Data.beatmapKey.characteristic.SerializedName();
                 l_WorkingMapInfo.difficulty     = l_Map.Data.beatmapKey.difficulty.ToString();
 
                 CP_SDK.Unity.MTCoroutineStarter.Start(Coroutine_WaitForGameplayReady(l_Map.Type, l_CoverTask));

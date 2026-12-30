@@ -8,7 +8,7 @@
         <PluginName>BeatSaberPlus_SongOverlay</PluginName>
         <Authors>HardCPP</Authors>
         <Version>6.4.5</Version>
-        <GameVersion>1.44.0</GameVersion>
+        <GameVersion>1.47.0</GameVersion>
         <Description>BeatSaberPlus song overlay module.</Description>
         <!--<PluginIcon></PluginIcon>-->
         <!--<ProjectSource></ProjectSource>-->

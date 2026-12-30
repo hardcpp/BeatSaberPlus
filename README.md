@@ -75,6 +75,17 @@ BeatSaber compatibility : 1.40.0 to 1.40.8 AND 1.42.0 to 1.42.3
 ### **[See the FAQ](https://github.com/hardcpp/BeatSaberPlus/wiki/%5BEN%5D-FAQ)**
 ### **[READ THE PATCH NOTES ! 🥖](https://github.com/hardcpp/BeatSaberPlus/wiki/%5BEN%5D-Patchnotes)**
 
+## Building the public modules for Beat Saber 1.47.0
+
+Use a .NET SDK that supports `.slnx` (tested with .NET 11). Set `BeatSaberDir` to a modded Beat Saber 1.47.0 installation with BSIPA, BeatSaberMarkupLanguage and SongCore. Install Camera2 before building if you want its ChatIntegrations actions.
+
+```sh
+git submodule update --init --recursive
+dotnet build BeatSaberPlus.Public.slnx -c Release -p:BeatSaberDir="/path/to/Beat Saber" -p:DisableCopyToGame=true -p:DisableZipRelease=true
+```
+
+This builds the SDK and nine public modules without installing them. Each project's DLL is in its own `bin/Release/net472` directory. To install, copy `ChatPlexSDK_BS.dll` and the desired `BeatSaberPlus_*.dll` files to `Plugins` with the game closed.
+
 ## **Special Thanks**:
 - **Vred#0001** For art & documentation
 - **Brase#6969** For documentation
