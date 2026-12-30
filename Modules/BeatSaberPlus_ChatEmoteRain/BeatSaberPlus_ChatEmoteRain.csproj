@@ -51,7 +51,7 @@
         <Reference Include="netstandard"/>
 
         <Reference Include="Newtonsoft.Json">
-            <HintPath>$(BeatSaberDir)\$(BeatSaberDir)\Libs\Newtonsoft.Json.dll</HintPath>
+            <HintPath>$(BeatSaberDir)\Libs\Newtonsoft.Json.dll/HintPath>
             <Private>False</Private>
             <SpecificVersion>False</SpecificVersion>
         </Reference>
