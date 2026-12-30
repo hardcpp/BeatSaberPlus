@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <Import Project="$(MSBuildProjectFile).user" Condition="'$(BeatSaberDir)' == '' and Exists('$(MSBuildProjectFile).user')"/>
-    
+
     <PropertyGroup>
         <ProjectGuid>{07E42F20-AE5B-4BDA-8260-970191C61EB3}</ProjectGuid>
         <OutputType>Library</OutputType>
@@ -16,7 +16,7 @@
         <FrameworkPathOverride>$(BeatSaberDir)\Beat Saber_Data\Managed</FrameworkPathOverride>
         <MarkPackageReferencesAsExternallyResolved>false</MarkPackageReferencesAsExternallyResolved>
     </PropertyGroup>
-    
+
     <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
         <DebugSymbols>true</DebugSymbols>
         <Optimize>false</Optimize>
@@ -48,7 +48,7 @@
     <ItemGroup>
         <Reference Include="mscorlib"/>
         <Reference Include="netstandard"/>
-        
+
         <Reference Include="BeatmapCore">
             <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\BeatmapCore.dll</HintPath>
             <Private>False</Private>
@@ -66,7 +66,7 @@
             <Private>False</Private>
         </Reference>
         <Reference Include="Newtonsoft.Json">
-            <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\Newtonsoft.Json.dll</HintPath>
+            <HintPath>$(BeatSaberDir)\$(BeatSaberDir)\Libs\Newtonsoft.Json.dll</HintPath>
             <Private>False</Private>
         </Reference>
         <Reference Include="System"/>
@@ -119,5 +119,5 @@
             <Name>ChatPlexSDK_BS</Name>
         </ProjectReference>
     </ItemGroup>
-    
+
 </Project>

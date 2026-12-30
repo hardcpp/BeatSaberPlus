@@ -53,7 +53,7 @@
     <ItemGroup>
         <Reference Include="mscorlib"/>
         <Reference Include="netstandard"/>
-      
+
         <Reference Include="BeatmapCore" Publicize="true">
             <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\BeatmapCore.dll</HintPath>
             <Private>False</Private>
@@ -90,7 +90,7 @@
             <Private>False</Private>
         </Reference>
         <Reference Include="Newtonsoft.Json">
-            <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\Newtonsoft.Json.dll</HintPath>
+            <HintPath>$(BeatSaberDir)\$(BeatSaberDir)\Libs\Newtonsoft.Json.dll</HintPath>
             <Private>False</Private>
         </Reference>
         <Reference Include="System"/>
@@ -145,7 +145,7 @@
             <Private>False</Private>
         </Reference>
     </ItemGroup>
-    
+
     <ItemGroup>
         <ProjectReference Include="..\..\ChatPlexSDK-BS\ChatPlexSDK_BS.csproj">
             <Project>{84972bac-4faf-4da8-92ed-e3a735af0e92}</Project>
@@ -176,5 +176,5 @@
             <Name>BeatSaberPlus_SongChartVisualizer</Name>
         </ProjectReference>
     </ItemGroup>
-    
+
 </Project>
