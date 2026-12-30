@@ -1,4 +1,4 @@
-<Solution>
+﻿<Solution>
   <Project Path="ChatPlexSDK-BS/ChatPlexSDK_BS.csproj" />
   <Project Path="Modules/BeatSaberPlus_Chat/BeatSaberPlus_Chat.csproj" />
   <Project Path="Modules/BeatSaberPlus_ChatEmoteRain/BeatSaberPlus_ChatEmoteRain.csproj" />
