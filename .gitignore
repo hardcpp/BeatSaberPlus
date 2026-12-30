@@ -1,6 +1,11 @@
 
 .vs/
 packages/
+dist/
+
+ChatPlexSDK-BS/bin/
+ChatPlexSDK-BS/obj/
+
 BeatSaberPlus/obj/
 BeatSaberPlus/bin/
 

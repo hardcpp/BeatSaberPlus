@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shared for every project in this repo: Directory.Build.targets is searched
+     independently of Directory.Build.props, so this applies even though each
+     project has its own Directory.Build.props. -->
+<Project>
+
+    <PropertyGroup>
+        <!-- Single location for all Release zips, instead of one zip folder
+             per project under bin\$(Configuration)\net472\zip\. -->
+        <UnifiedZipDirectory>$(MSBuildThisFileDirectory)dist\</UnifiedZipDirectory>
+    </PropertyGroup>
+
+    <!-- BSMT_ZipRelease (BeatSaberModdingTools.Tasks) hardcodes
+         $(OutDir)zip\$(ArtifactName).zip, so move the zip it just created
+         into the unified dist\ folder instead of duplicating that logic. -->
+    <Target Name="BSP_UnifiedZip" AfterTargets="BSMT_ZipRelease"
+            Condition="'$(Configuration)' == 'Release' AND '$(DisableZipRelease)' != 'True' AND '$(ArtifactName)' != ''">
+        <Message Text="Target: BSP_UnifiedZip | Moving '$(OutDir)zip\$(ArtifactName).zip' to '$(UnifiedZipDirectory)$(ArtifactName).zip'" Importance="high" />
+        <!-- The '-' boundary matters: 'BeatSaberPlus_Chat*' would also match
+             the ChatEmoteRain/ChatIntegrations/ChatRequest zips sharing dist\. -->
+        <ItemGroup>
+            <OldUnifiedZips Include="$(UnifiedZipDirectory)$(AssemblyName)-*.zip" />
+            <OldUnifiedZips Include="$(UnifiedZipDirectory)$(AssemblyName).zip" />
+        </ItemGroup>
+        <Delete Files="@(OldUnifiedZips)" TreatErrorsAsWarnings="true" ContinueOnError="true" />
+        <Move SourceFiles="$(OutDir)zip\$(ArtifactName).zip" DestinationFiles="$(UnifiedZipDirectory)$(ArtifactName).zip" />
+        <RemoveDir Directories="$(OutDir)zip" Condition="Exists('$(OutDir)zip')" ContinueOnError="true" />
+    </Target>
+
+</Project>

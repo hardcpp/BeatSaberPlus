@@ -96,10 +96,10 @@ Use a .NET SDK that supports `.slnx` (tested with .NET 11). Set `BeatSaberDir` t
 
 ```sh
 git submodule update --init --recursive
-dotnet build BeatSaberPlus.slnx -c Release -p:BeatSaberDir="/path/to/Beat Saber" -p:DisableCopyToGame=true -p:DisableZipRelease=true
+dotnet build BeatSaberPlus.slnx -c Release -p:BeatSaberDir="/path/to/Beat Saber" -p:DisableCopyToGame=true
 ```
 
-This builds the SDK and nine public modules without installing them. Each project's DLL is in its own `bin/Release/net472` directory. To install, copy `ChatPlexSDK_BS.dll` and the desired `BeatSaberPlus_*.dll` files to `Plugins` with the game closed.
+This builds the SDK and nine public modules without installing them. Each project's DLL is in its own `bin/Release/net472` directory, and each Release build produces one zip per project in the unified `dist/` directory at the repo root. To install, copy `ChatPlexSDK_BS.dll` and the desired `BeatSaberPlus_*.dll` files to `Plugins` with the game closed.
 
 ## Developing a module
 
