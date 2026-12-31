@@ -5,7 +5,7 @@
 
 **[READ THE PATCH NOTES ! 🥖](https://github.com/hardcpp/BeatSaberPlus/wiki/%5BEN%5D-Patchnotes)**
 
-Current version: **6.5.0**
+Current version: **6.5.1**
 
 Beat Saber compatibility: **1.47.0**
 
@@ -114,7 +114,7 @@ and the game helpers in
 
 All nine public modules and the host plugin depend on BSIPA `^4.3.0`,
 BeatSaberMarkupLanguage `^1.14.4`, and SongCore `^3.17.0`; the modules
-additionally depend on `ChatPlexSDK_BS ^6.5.0`.
+additionally depend on `ChatPlexSDK_BS ^6.5.1`.
 
 - [Licenses](https://github.com/hardcpp/BeatSaberPlus/wiki#licenses) — this repository is [MIT licensed](LICENSE), with additional notices in [LICENSE.ChatCore](LICENSE.ChatCore).
 - SongCore [https://github.com/Kylemc1413/SongCore](https://github.com/Kylemc1413/SongCore)
