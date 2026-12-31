@@ -1,4 +1,6 @@
-﻿namespace BeatSaberPlus_ChatIntegrations.BeatSaber
+﻿using IPA.Loader;
+
+namespace BeatSaberPlus_ChatIntegrations.BeatSaber
 {
     internal static class ModPresence
     {
@@ -12,7 +14,7 @@
             get
             {
                 if (!m_Camera2.HasValue)
-                    m_Camera2 = IPA.Loader.PluginManager.GetPluginFromId("Camera2") != null;
+                    m_Camera2 = PluginManager.GetPluginFromId("Camera2") != null;
 
                 return m_Camera2.Value;
             }

@@ -1,7 +1,9 @@
-﻿using ChatPlexMod_ChatIntegrations.Interfaces;
-using CP_SDK.XUI;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
+using ChatPlexMod_ChatIntegrations.Interfaces;
+using ChatPlexMod_ChatIntegrations.Models;
+using CP_SDK.XUI;
+using TMPro;
 using UnityEngine;
 
 namespace ChatPlexMod_ChatIntegrations.Events
@@ -24,10 +26,10 @@ namespace ChatPlexMod_ChatIntegrations.Events
         public VoiceAttackCommand()
         {
             /// Build provided values list
-            ProvidedValues = new List<(EValueType, string)>()
+            ProvidedValues = new List<(EValueType, string)>
             {
-                (EValueType.String,  "CommandGUID"),
-                (EValueType.String,  "CommandName")
+                (EValueType.String, "CommandGUID"),
+                (EValueType.String, "CommandName")
             }.AsReadOnly();
 
             /// Build possible list
@@ -46,7 +48,7 @@ namespace ChatPlexMod_ChatIntegrations.Events
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        private XUIText m_CurrentCommandText = null;
+        private XUIText m_CurrentCommandText;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -55,20 +57,19 @@ namespace ChatPlexMod_ChatIntegrations.Events
         /// Build editing UI
         /// </summary>
         /// <param name="p_Parent">Parent transform</param>
-        public override sealed void BuildUI(Transform p_Parent)
+        public sealed override void BuildUI(Transform p_Parent)
         {
             XUIElements = new IXUIElement[]
             {
                 XUIVLayout.Make(
-                    XUIText.Make("This event will get trigerred when you trigger the VoiceAttack command you did configured")
-                        .SetAlign(TMPro.TextAlignmentOptions.Midline)
-                )
-                .SetBackground(true),
-
+                        XUIText.Make(
+                                "This event will get trigerred when you trigger the VoiceAttack command you did configured")
+                            .SetAlign(TextAlignmentOptions.Midline)
+                    )
+                    .SetBackground(true),
                 XUIText.Make("Current command : ")
-                    .SetAlign(TMPro.TextAlignmentOptions.Midline)
+                    .SetAlign(TextAlignmentOptions.Midline)
                     .Bind(ref m_CurrentCommandText),
-
                 XUIPrimaryButton.Make("Rebind", OnRebindButton)
             };
 
@@ -76,21 +77,26 @@ namespace ChatPlexMod_ChatIntegrations.Events
 
             UpdateUI();
         }
+
         /// <summary>
         /// Update UI component values
         /// </summary>
         private void UpdateUI() => m_CurrentCommandText.Element.SetText("Current command: " + Model.CommandName);
+
         /// <summary>
         /// Rebind button pressed
         /// </summary>
         private void OnRebindButton()
         {
             ChatIntegrations.Instance.OnVoiceAttackCommandExecuted += VoiceAttack_OnCommandExecuted;
-            View.ShowLoadingModal("Please trigger any VoiceAttack command", true, () =>
-            {
-                ChatIntegrations.Instance.OnVoiceAttackCommandExecuted -= VoiceAttack_OnCommandExecuted;
-            });
+            View.ShowLoadingModal("Please trigger any VoiceAttack command", true,
+                                  () =>
+                                  {
+                                      ChatIntegrations.Instance.OnVoiceAttackCommandExecuted -=
+                                          VoiceAttack_OnCommandExecuted;
+                                  });
         }
+
         /// <summary>
         /// On VoiceAttack command executed
         /// </summary>
@@ -115,19 +121,21 @@ namespace ChatPlexMod_ChatIntegrations.Events
         /// Handle
         /// </summary>
         /// <param name="p_Context">Event context</param>
-        protected override sealed bool CanBeExecuted(Models.EventContext p_Context)
+        protected sealed override bool CanBeExecuted(EventContext p_Context)
         {
             /// Ensure that we have all data
-            if (p_Context.Type != ETriggerType.VoiceAttackCommand || p_Context.VoiceAttackCommandGUID == null || p_Context.VoiceAttackCommandName == null)
+            if (p_Context.Type != ETriggerType.VoiceAttackCommand || p_Context.VoiceAttackCommandGUID == null ||
+                p_Context.VoiceAttackCommandName == null)
                 return false;
 
             return p_Context.VoiceAttackCommandGUID == Model.CommandGUID;
         }
+
         /// <summary>
         /// Build provided value dictionary
         /// </summary>
         /// <param name="p_Context">Event context</param>
-        protected override sealed void BuildProvidedValues(Models.EventContext p_Context)
+        protected sealed override void BuildProvidedValues(EventContext p_Context)
         {
             p_Context.AddValue(EValueType.String, "CommandGUID", p_Context.VoiceAttackCommandGUID);
             p_Context.AddValue(EValueType.String, "CommandName", p_Context.VoiceAttackCommandName);

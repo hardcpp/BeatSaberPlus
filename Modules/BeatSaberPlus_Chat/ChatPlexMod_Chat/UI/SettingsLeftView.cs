@@ -1,4 +1,7 @@
-﻿using CP_SDK.XUI;
+﻿using CP_SDK.Chat;
+using CP_SDK.UI;
+using CP_SDK.XUI;
+using TMPro;
 using UnityEngine;
 
 namespace ChatPlexMod_Chat.UI
@@ -6,11 +9,11 @@ namespace ChatPlexMod_Chat.UI
     /// <summary>
     /// Setting left view
     /// </summary>
-    internal sealed class SettingsLeftView : CP_SDK.UI.ViewController<SettingsLeftView>
+    internal sealed class SettingsLeftView : ViewController<SettingsLeftView>
     {
         private static readonly string s_InformationStr =
-                     "<b>Thanks to <b>brian</b> for original ChatCore lib</b>"
-            + "\n" + " - https://github.com/brian91292/ChatCore";
+            "<b>Thanks to <b>brian</b> for original ChatCore lib</b>"
+          + "\n" + " - https://github.com/brian91292/ChatCore";
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -18,27 +21,25 @@ namespace ChatPlexMod_Chat.UI
         /// <summary>
         /// On view creation
         /// </summary>
-        protected override sealed void OnViewCreation()
+        protected override void OnViewCreation()
         {
             Templates.FullRectLayout(
-                Templates.TitleBar("Information / Credits"),
-
-                Templates.ScrollableInfos(50,
-                    XUIText.Make(s_InformationStr)
-                        .SetAlign(TMPro.TextAlignmentOptions.Left)
-                ),
-
-                Templates.ExpandedButtonsLine(
-                    XUIPrimaryButton.Make("Reset",               OnResetButton),
-                    XUIPrimaryButton.Make("Reset Position",      OnResetPositionButton),
-                    XUIPrimaryButton.Make("Web Configuration",   OnWebConfigurationButton)
-                ),
-                Templates.ExpandedButtonsLine(
-                    XUISecondaryButton.Make("Documentation", OnDocumentationButton)
+                    Templates.TitleBar("Information / Credits"),
+                    Templates.ScrollableInfos(50,
+                                              XUIText.Make(s_InformationStr)
+                                                  .SetAlign(TextAlignmentOptions.Left)
+                    ),
+                    Templates.ExpandedButtonsLine(
+                        XUIPrimaryButton.Make("Reset",             OnResetButton),
+                        XUIPrimaryButton.Make("Reset Position",    OnResetPositionButton),
+                        XUIPrimaryButton.Make("Web Configuration", OnWebConfigurationButton)
+                    ),
+                    Templates.ExpandedButtonsLine(
+                        XUISecondaryButton.Make("Documentation", OnDocumentationButton)
+                    )
                 )
-            )
-            .SetBackground(true, null, true)
-            .BuildUI(transform);
+                .SetBackground(true, null, true)
+                .BuildUI(transform);
         }
 
         ////////////////////////////////////////////////////////////////////////////
@@ -49,7 +50,7 @@ namespace ChatPlexMod_Chat.UI
         /// </summary>
         private void OnResetButton()
         {
-            ShowConfirmationModal("<color=yellow><b>Do you really want to reset all chat settings?", (x) =>
+            ShowConfirmationModal("<color=yellow><b>Do you really want to reset all chat settings?", x =>
             {
                 if (!x)
                     return;
@@ -67,12 +68,13 @@ namespace ChatPlexMod_Chat.UI
                 Chat.Instance.UpdateFloatingPanels();
             });
         }
+
         /// <summary>
         /// Reset position button
         /// </summary>
         private void OnResetPositionButton()
         {
-            ShowConfirmationModal("<color=yellow><b>Do you really want to reset chat position?", (x) =>
+            ShowConfirmationModal("<color=yellow><b>Do you really want to reset chat position?", x =>
             {
                 if (!x)
                     return;
@@ -89,13 +91,14 @@ namespace ChatPlexMod_Chat.UI
                 Chat.Instance.UpdateFloatingPanels();
             });
         }
+
         /// <summary>
         /// Open web configuration button
         /// </summary>
         private void OnWebConfigurationButton()
         {
             ShowMessageModal("URL opened in your web browser.");
-            CP_SDK.Chat.Service.OpenWebConfiguration();
+            Service.OpenWebConfiguration();
         }
 
         ////////////////////////////////////////////////////////////////////////////

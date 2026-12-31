@@ -5,11 +5,11 @@
     /// </summary>
     public class AddToQueueResult
     {
-        public EAddToQueueResult    Result;
-        public string               BSRKeyOrHash;
-        public SongEntry            FoundOrCreatedSongEntry;
-        public RequesterRateLimit   RateLimit;
-        public string               FilterError;
+        public EAddToQueueResult  Result;
+        public string             BSRKeyOrHash;
+        public SongEntry          FoundOrCreatedSongEntry;
+        public RequesterRateLimit RateLimit;
+        public string             FilterError;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -21,9 +21,10 @@
         /// <param name="bsrKey">Transformed BSR key or level hash</param>
         public AddToQueueResult(EAddToQueueResult result, string bsrKey)
         {
-            Result          = result;
-            BSRKeyOrHash    = bsrKey;
+            Result       = result;
+            BSRKeyOrHash = bsrKey;
         }
+
         /// <summary>
         /// Constructor
         /// </summary>
@@ -36,6 +37,7 @@
             BSRKeyOrHash            = bsrKeyOrHash;
             FoundOrCreatedSongEntry = foundOrCreatedSongEntry;
         }
+
         /// <summary>
         /// Constructor
         /// </summary>
@@ -43,13 +45,18 @@
         /// <param name="bsrKeyOrHash">Transformed BSR key or level hash</param>
         /// <param name="foundOrCreatedSongEntry">Found or created song entry</param>
         /// <param name="filterError">Error from the filter</param>
-        public AddToQueueResult(EAddToQueueResult result, string bsrKeyOrHash, SongEntry foundOrCreatedSongEntry, string filterError)
+        public AddToQueueResult(
+            EAddToQueueResult result,
+            string            bsrKeyOrHash,
+            SongEntry         foundOrCreatedSongEntry,
+            string            filterError)
         {
             Result                  = result;
             BSRKeyOrHash            = bsrKeyOrHash;
             FoundOrCreatedSongEntry = foundOrCreatedSongEntry;
             FilterError             = filterError;
         }
+
         /// <summary>
         /// Constructor
         /// </summary>
@@ -58,9 +65,9 @@
         /// <param name="rateLimit">Requester rate limit</param>
         public AddToQueueResult(EAddToQueueResult result, string bsrKeyOrHash, RequesterRateLimit rateLimit)
         {
-            Result          = result;
-            BSRKeyOrHash    = bsrKeyOrHash;
-            RateLimit       = rateLimit;
+            Result       = result;
+            BSRKeyOrHash = bsrKeyOrHash;
+            RateLimit    = rateLimit;
         }
 
         ////////////////////////////////////////////////////////////////////////////

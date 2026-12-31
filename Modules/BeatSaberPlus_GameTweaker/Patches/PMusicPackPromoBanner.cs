@@ -1,5 +1,5 @@
-﻿using HarmonyLib;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
+using HarmonyLib;
 
 namespace BeatSaberPlus_GameTweaker.Patches
 {
@@ -7,17 +7,18 @@ namespace BeatSaberPlus_GameTweaker.Patches
     /// MusicPackPromoBanner remover
     /// </summary>
     [HarmonyPatch(typeof(MusicPackPromoBanner))]
-    [HarmonyPatch(nameof(MusicPackPromoBanner.Setup))]
+    [HarmonyPatch(nameof(Setup))]
     public class PMusicPackPromoBanner : MusicPackPromoBanner
     {
         /// <summary>
         /// MusicPackPromoBanner instance
         /// </summary>
-        private static MusicPackPromoBanner m_Instance = null;
+        private static MusicPackPromoBanner m_Instance;
+
         /// <summary>
         /// Original states
         /// </summary>
-        private static List<bool> m_OriginalStates = new List<bool>();
+        private static readonly List<bool> m_OriginalStates = new List<bool>();
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -58,7 +59,8 @@ namespace BeatSaberPlus_GameTweaker.Patches
                 return;
 
             for (int l_I = 0; l_I < m_Instance.transform.childCount; ++l_I)
-                m_Instance.transform.GetChild(l_I).gameObject.SetActive(p_Enabled ? false : (l_I < m_OriginalStates.Count ? m_OriginalStates[l_I] : false));
+                m_Instance.transform.GetChild(l_I).gameObject
+                    .SetActive(p_Enabled ? false : l_I < m_OriginalStates.Count ? m_OriginalStates[l_I] : false);
         }
     }
 }

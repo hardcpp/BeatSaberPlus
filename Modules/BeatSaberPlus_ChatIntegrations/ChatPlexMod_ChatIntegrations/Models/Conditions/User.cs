@@ -6,8 +6,10 @@ namespace ChatPlexMod_ChatIntegrations.Models.Conditions
     {
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public bool Subscriber = true;
+
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public bool VIP = true;
+
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public bool Moderator = true;
 

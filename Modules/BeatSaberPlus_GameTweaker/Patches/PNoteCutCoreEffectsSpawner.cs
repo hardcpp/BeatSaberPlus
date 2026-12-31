@@ -6,13 +6,13 @@ namespace BeatSaberPlus_GameTweaker.Patches
     /// Cut ribbon remover
     /// </summary>
     [HarmonyPatch(typeof(NoteCutCoreEffectsSpawner))]
-    [HarmonyPatch(nameof(NoteCutCoreEffectsSpawner.Start))]
+    [HarmonyPatch(nameof(Start))]
     public class PNoteCutCoreEffectsSpawner : NoteCutCoreEffectsSpawner
     {
         /// <summary>
         /// NoteCutParticlesEffect instance
         /// </summary>
-        private static NoteCutParticlesEffect m_NoteCutParticlesEffect = null;
+        private static NoteCutParticlesEffect m_NoteCutParticlesEffect;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////

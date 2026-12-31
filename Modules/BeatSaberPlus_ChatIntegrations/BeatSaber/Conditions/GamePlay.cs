@@ -1,33 +1,36 @@
-﻿using CP_SDK.XUI;
+﻿using BeatSaberPlus_ChatIntegrations.BeatSaber.Enums;
+using ChatPlexMod_ChatIntegrations.Interfaces;
+using ChatPlexMod_ChatIntegrations.Models;
+using CP_SDK_BS.Game;
+using CP_SDK;
+using CP_SDK.XUI;
 using UnityEngine;
+using LevelType = BeatSaberPlus_ChatIntegrations.BeatSaber.Enums.LevelType;
 
 namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Conditions
 {
     public class GamePlay_InMenu
-        : ChatPlexMod_ChatIntegrations.Interfaces.ICondition<GamePlay_InMenu, ChatPlexMod_ChatIntegrations.Models.Condition>
+        : ICondition<GamePlay_InMenu, Condition>
     {
-        public override string Description      => "Are we currently in the menu?";
-        public override string UIPlaceHolder    => "<b><i>Ensure that you are currently in the menu</i></b>";
+        public override string Description   => "Are we currently in the menu?";
+        public override string UIPlaceHolder => "<b><i>Ensure that you are currently in the menu</i></b>";
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        public override bool Eval(ChatPlexMod_ChatIntegrations.Models.EventContext p_Context)
-        {
-            return CP_SDK_BS.Game.Logic.ActiveScene == CP_SDK_BS.Game.Logic.ESceneType.Menu;
-        }
+        public override bool Eval(EventContext p_Context) => Logic.ActiveScene == Logic.ESceneType.Menu;
     }
 
     ////////////////////////////////////////////////////////////////////////////
     ////////////////////////////////////////////////////////////////////////////
 
     public class GamePlay_LevelEndType
-        : ChatPlexMod_ChatIntegrations.Interfaces.ICondition<GamePlay_LevelEndType, Models.Conditions.GamePlay_LevelEndType>
+        : ICondition<GamePlay_LevelEndType, Models.Conditions.GamePlay_LevelEndType>
     {
-        private XUIToggle m_Quit    = null;
-        private XUIToggle m_Restart = null;
-        private XUIToggle m_Pass    = null;
-        private XUIToggle m_Fail    = null;
+        private XUIToggle m_Quit;
+        private XUIToggle m_Restart;
+        private XUIToggle m_Pass;
+        private XUIToggle m_Fail;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -37,34 +40,30 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Conditions
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        public override sealed void BuildUI(Transform p_Parent)
+        public sealed override void BuildUI(Transform p_Parent)
         {
-            XUIElements = new IXUIElement[]
+            XUIElements = new[]
             {
-                XUIText.Make("Valid types:"),
-
-                Templates.SettingsHGroup("On quit",
-                    XUIToggle.Make()
-                        .SetValue(Model.Quit).OnValueChanged((_) => OnSettingChanged())
-                        .Bind(ref m_Quit)
+                XUIText.Make("Valid types:"), Templates.SettingsHGroup("On quit",
+                                                                       XUIToggle.Make()
+                                                                           .SetValue(Model.Quit)
+                                                                           .OnValueChanged(_ => OnSettingChanged())
+                                                                           .Bind(ref m_Quit)
                 ),
-
                 Templates.SettingsHGroup("On restart",
-                    XUIToggle.Make()
-                        .SetValue(Model.Restart).OnValueChanged((_) => OnSettingChanged())
-                        .Bind(ref m_Restart)
+                                         XUIToggle.Make()
+                                             .SetValue(Model.Restart).OnValueChanged(_ => OnSettingChanged())
+                                             .Bind(ref m_Restart)
                 ),
-
                 Templates.SettingsHGroup("On pass",
-                    XUIToggle.Make()
-                        .SetValue(Model.Pass).OnValueChanged((_) => OnSettingChanged())
-                        .Bind(ref m_Pass)
+                                         XUIToggle.Make()
+                                             .SetValue(Model.Pass).OnValueChanged(_ => OnSettingChanged())
+                                             .Bind(ref m_Pass)
                 ),
-
                 Templates.SettingsHGroup("On fail",
-                    XUIToggle.Make()
-                        .SetValue(Model.Fail).OnValueChanged((_) => OnSettingChanged())
-                        .Bind(ref m_Fail)
+                                         XUIToggle.Make()
+                                             .SetValue(Model.Fail).OnValueChanged(_ => OnSettingChanged())
+                                             .Bind(ref m_Fail)
                 )
             };
 
@@ -76,27 +75,29 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Conditions
 
         private void OnSettingChanged()
         {
-            Model.Quit      = m_Quit.Element.GetValue();
-            Model.Restart   = m_Restart.Element.GetValue();
-            Model.Pass      = m_Pass.Element.GetValue();
-            Model.Fail      = m_Fail.Element.GetValue();
+            Model.Quit    = m_Quit.Element.GetValue();
+            Model.Restart = m_Restart.Element.GetValue();
+            Model.Pass    = m_Pass.Element.GetValue();
+            Model.Fail    = m_Fail.Element.GetValue();
         }
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        public override bool Eval(ChatPlexMod_ChatIntegrations.Models.EventContext p_Context)
+        public override bool Eval(EventContext p_Context)
         {
-            var l_LevelCompletionDataResults = CP_SDK_BS.Game.Logic.LevelCompletionData.Results;
-            var l_LevelEndAction             = l_LevelCompletionDataResults.levelEndAction;
-            var l_LevelEndStateType          = l_LevelCompletionDataResults.levelEndStateType;
+            LevelCompletionResults                    l_LevelCompletionDataResults = Logic.LevelCompletionData.Results;
+            LevelCompletionResultsBase.LevelEndAction l_LevelEndAction = l_LevelCompletionDataResults.levelEndAction;
+            LevelCompletionResultsBase.LevelEndStateType l_LevelEndStateType =
+                l_LevelCompletionDataResults.levelEndStateType;
 
-            var l_IsQuit       = l_LevelEndAction      == LevelCompletionResults.LevelEndAction.Quit;
-            var l_IsRestart    = l_LevelEndAction      == LevelCompletionResults.LevelEndAction.Restart;
-            var l_IsPass       = l_LevelEndStateType   == LevelCompletionResults.LevelEndStateType.Cleared;
-            var l_IsFail       = l_LevelEndStateType   == LevelCompletionResults.LevelEndStateType.Failed;
+            bool l_IsQuit    = l_LevelEndAction    == LevelCompletionResultsBase.LevelEndAction.Quit;
+            bool l_IsRestart = l_LevelEndAction    == LevelCompletionResultsBase.LevelEndAction.Restart;
+            bool l_IsPass    = l_LevelEndStateType == LevelCompletionResultsBase.LevelEndStateType.Cleared;
+            bool l_IsFail    = l_LevelEndStateType == LevelCompletionResultsBase.LevelEndStateType.Failed;
 
-            return (Model.Quit && l_IsQuit) || (Model.Restart && l_IsRestart) || (Model.Pass && l_IsPass) || (Model.Fail && l_IsFail);
+            return (Model.Quit && l_IsQuit) || (Model.Restart && l_IsRestart) || (Model.Pass && l_IsPass) ||
+                   (Model.Fail && l_IsFail);
         }
     }
 
@@ -104,10 +105,10 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Conditions
     ////////////////////////////////////////////////////////////////////////////
 
     public class GamePlay_PlayingMap
-        : ChatPlexMod_ChatIntegrations.Interfaces.ICondition<GamePlay_PlayingMap, Models.Conditions.GamePlay_PlayingMap>
+        : ICondition<GamePlay_PlayingMap, Models.Conditions.GamePlay_PlayingMap>
     {
-        private XUIDropdown m_LevelType     = null;
-        private XUIDropdown m_BeatmapType   = null;
+        private XUIDropdown m_LevelType;
+        private XUIDropdown m_BeatmapType;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -117,21 +118,18 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Conditions
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        public override sealed void BuildUI(Transform p_Parent)
+        public sealed override void BuildUI(Transform p_Parent)
         {
             XUIElements = new IXUIElement[]
             {
-                XUIText.Make("Level type"),
-                XUIDropdown.Make()
-                    .SetOptions(Enums.LevelType.S).SetValue(Enums.LevelType.ToStr(Model.LevelType))
+                XUIText.Make("Level type"), XUIDropdown.Make()
+                    .SetOptions(LevelType.S).SetValue(LevelType.ToStr(Model.LevelType))
                     .OnValueChanged((_, __) => OnSettingChanged())
                     .Bind(ref m_LevelType),
-
-                XUIText.Make("Beatmap Mod type"),
-                XUIDropdown.Make()
-                    .SetOptions(Enums.BeatmapModType.S).SetValue(Enums.BeatmapModType.ToStr(Model.BeatmapModType))
+                XUIText.Make("Beatmap Mod type"), XUIDropdown.Make()
+                    .SetOptions(BeatmapModType.S).SetValue(BeatmapModType.ToStr(Model.BeatmapModType))
                     .OnValueChanged((_, __) => OnSettingChanged())
-                    .Bind(ref m_BeatmapType),
+                    .Bind(ref m_BeatmapType)
             };
 
             BuildUIAuto(p_Parent);
@@ -142,42 +140,43 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Conditions
 
         private void OnSettingChanged()
         {
-            Model.LevelType         = Enums.LevelType.ToEnum(m_LevelType.Element.GetValue());
-            Model.BeatmapModType    = Enums.BeatmapModType.ToEnum(m_BeatmapType.Element.GetValue());
+            Model.LevelType      = LevelType.ToEnum(m_LevelType.Element.GetValue());
+            Model.BeatmapModType = BeatmapModType.ToEnum(m_BeatmapType.Element.GetValue());
         }
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        public override bool Eval(ChatPlexMod_ChatIntegrations.Models.EventContext p_Context)
+        public override bool Eval(EventContext p_Context)
         {
-            if (CP_SDK.ChatPlexSDK.ActiveGenericScene != CP_SDK.EGenericScene.Playing)
+            if (ChatPlexSDK.ActiveGenericScene != EGenericScene.Playing)
                 return false;
 
-            var l_LevelData = CP_SDK_BS.Game.Logic.LevelData;
+            LevelData l_LevelData = Logic.LevelData;
 
             if (l_LevelData == null)
                 return false;
 
-            var l_IsInReplay        = CP_SDK_BS.Game.Scoring.IsInReplay;
-            var l_LevelTypeCond     = false;
-            var l_BeatMapTypeCond   = false;
+            bool l_IsInReplay      = Scoring.IsInReplay;
+            bool l_LevelTypeCond   = false;
+            bool l_BeatMapTypeCond = false;
 
             switch (Model.LevelType)
             {
-                case Enums.LevelType.E.Solo:
+                case LevelType.E.Solo:
                     l_LevelTypeCond = !l_IsInReplay && l_LevelData.Type == CP_SDK_BS.Game.LevelType.Solo;
                     break;
-                case Enums.LevelType.E.Multiplayer:
+                case LevelType.E.Multiplayer:
                     l_LevelTypeCond = !l_IsInReplay && l_LevelData.Type == CP_SDK_BS.Game.LevelType.Multiplayer;
                     break;
-                case Enums.LevelType.E.Replay:
+                case LevelType.E.Replay:
                     l_LevelTypeCond = l_IsInReplay && l_LevelData.Type == CP_SDK_BS.Game.LevelType.Solo;
                     break;
-                case Enums.LevelType.E.SoloAndMultiplayer:
-                    l_LevelTypeCond = !l_IsInReplay && (l_LevelData.Type == CP_SDK_BS.Game.LevelType.Solo || l_LevelData.Type == CP_SDK_BS.Game.LevelType.Multiplayer);
+                case LevelType.E.SoloAndMultiplayer:
+                    l_LevelTypeCond = !l_IsInReplay && (l_LevelData.Type == CP_SDK_BS.Game.LevelType.Solo ||
+                                                        l_LevelData.Type == CP_SDK_BS.Game.LevelType.Multiplayer);
                     break;
-                case Enums.LevelType.E.Any:
+                case LevelType.E.Any:
                 default:
                     l_LevelTypeCond = true;
                     break;
@@ -185,19 +184,19 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Conditions
 
             switch (Model.BeatmapModType)
             {
-                case Enums.BeatmapModType.E.NonNoodle:
+                case BeatmapModType.E.NonNoodle:
                     l_BeatMapTypeCond = !l_LevelData.IsNoodle;
                     break;
-                case Enums.BeatmapModType.E.Noodle:
+                case BeatmapModType.E.Noodle:
                     l_BeatMapTypeCond = l_LevelData.IsNoodle;
                     break;
-                case Enums.BeatmapModType.E.Chroma:
+                case BeatmapModType.E.Chroma:
                     l_BeatMapTypeCond = l_LevelData.IsChroma;
                     break;
-                case Enums.BeatmapModType.E.NoodleOrChroma:
+                case BeatmapModType.E.NoodleOrChroma:
                     l_BeatMapTypeCond = l_LevelData.IsNoodle || l_LevelData.IsChroma;
                     break;
-                case Enums.BeatmapModType.E.All:
+                case BeatmapModType.E.All:
                 default:
                     l_BeatMapTypeCond = true;
                     break;

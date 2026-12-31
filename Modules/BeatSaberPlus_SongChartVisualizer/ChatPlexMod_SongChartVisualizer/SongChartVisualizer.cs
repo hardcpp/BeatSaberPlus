@@ -1,5 +1,13 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using System.Linq;
+using ChatPlexMod_SongChartVisualizer.Data;
+using ChatPlexMod_SongChartVisualizer.UI;
+using CP_SDK_BS.Game;
+using CP_SDK;
+using CP_SDK.UI;
+using CP_SDK.UI.Components;
+using CP_SDK.Unity;
 using UnityEngine;
 
 namespace ChatPlexMod_SongChartVisualizer
@@ -7,34 +15,47 @@ namespace ChatPlexMod_SongChartVisualizer
     /// <summary>
     /// SongChartVisualizer Module
     /// </summary>
-    public class SongChartVisualizer : CP_SDK.ModuleBase<SongChartVisualizer>
+    public class SongChartVisualizer : ModuleBase<SongChartVisualizer>
     {
         public const int MaxPoints = 100;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        public override CP_SDK.EIModuleBaseType             Type                => CP_SDK.EIModuleBaseType.Integrated;
-        public override string                              Name                => "Song Chart Visualizer";
-        public override string                              Description         => "Get spoiled about the map difficulty!";
-        public override string                              DocumentationURL    => "https://github.com/hardcpp/BeatSaberPlus/wiki#song-chart-visualizer";
-        public override bool                                UseChatFeatures     => false;
-        public override bool                                IsEnabled           { get => SCVConfig.Instance.Enabled; set { SCVConfig.Instance.Enabled = value; SCVConfig.Instance.Save(); } }
-        public override CP_SDK.EIModuleBaseActivationType   ActivationType      => CP_SDK.EIModuleBaseActivationType.OnMenuSceneLoaded;
+        public override EIModuleBaseType Type        => EIModuleBaseType.Integrated;
+        public override string           Name        => "Song Chart Visualizer";
+        public override string           Description => "Get spoiled about the map difficulty!";
+
+        public override string DocumentationURL
+            => "https://github.com/hardcpp/BeatSaberPlus/wiki#song-chart-visualizer";
+
+        public override bool UseChatFeatures => false;
+
+        public override bool IsEnabled
+        {
+            get => SCVConfig.Instance.Enabled;
+            set
+            {
+                SCVConfig.Instance.Enabled = value;
+                SCVConfig.Instance.Save();
+            }
+        }
+
+        public override EIModuleBaseActivationType ActivationType => EIModuleBaseActivationType.OnMenuSceneLoaded;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        private UI.SettingsLeftView     m_SettingsLeftView  = null;
-        private UI.SettingsMainView     m_SettingsMainView  = null;
-        private UI.SettingsRightView    m_SettingsRightView = null;
+        private SettingsLeftView  m_SettingsLeftView;
+        private SettingsMainView  m_SettingsMainView;
+        private SettingsRightView m_SettingsRightView;
 
-        private Transform                           m_RootTransform             = null;
-        private CP_SDK.UI.Components.CFloatingPanel m_ChartFloatingPanel        = null;
-        private UI.ChartFloatingPanelView           m_ChartFloatingPanelView    = null;
+        private Transform              m_RootTransform;
+        private CFloatingPanel         m_ChartFloatingPanel;
+        private ChartFloatingPanelView m_ChartFloatingPanelView;
 
 #if BEATSABER
-        private AudioTimeSyncController m_AudioTimeSyncController = null;
+        private AudioTimeSyncController m_AudioTimeSyncController;
 #else
 #error Missing game implementation
 #endif
@@ -48,9 +69,9 @@ namespace ChatPlexMod_SongChartVisualizer
         protected override void OnEnable()
         {
             /// Bind event
-            CP_SDK.ChatPlexSDK.OnGenericSceneChange += ChatPlexSDK_OnGenericSceneChange;
+            ChatPlexSDK.OnGenericSceneChange += ChatPlexSDK_OnGenericSceneChange;
 #if BEATSABER
-            CP_SDK_BS.Game.Logic.OnLevelStarted += Game_LevelStarted;
+            Logic.OnLevelStarted += Game_LevelStarted;
 #else
 #error Missing game implementation
 #endif
@@ -58,30 +79,32 @@ namespace ChatPlexMod_SongChartVisualizer
             try
             {
                 /// Master GameObject
-                m_RootTransform = new GameObject("ChatPlexMod_SongChartVisualizer").transform;
+                m_RootTransform                    = new GameObject("ChatPlexMod_SongChartVisualizer").transform;
                 m_RootTransform.transform.position = Vector3.zero;
                 m_RootTransform.transform.rotation = Quaternion.identity;
 
                 GameObject.DontDestroyOnLoad(m_RootTransform);
 
-                m_ChartFloatingPanel = CP_SDK.UI.UISystem.FloatingPanelFactory.Create("ChartFloatingPanel", m_RootTransform);
+                m_ChartFloatingPanel = UISystem.FloatingPanelFactory.Create("ChartFloatingPanel", m_RootTransform);
                 m_ChartFloatingPanel.SetSize(new Vector2(105.0f, 65.0f));
                 m_ChartFloatingPanel.SetBackground(true);
                 m_ChartFloatingPanel.SetBackgroundColor(SCVConfig.Instance.BackgroundColor);
-                m_ChartFloatingPanel.OnSceneRelease(CP_SDK.EGenericScene.Playing, ChartFloatingPanel_OnRelease);
+                m_ChartFloatingPanel.OnSceneRelease(EGenericScene.Playing, ChartFloatingPanel_OnRelease);
                 m_ChartFloatingPanel.SetRadius(0f);
 
-                m_ChartFloatingPanelView = CP_SDK.UI.UISystem.CreateViewController<UI.ChartFloatingPanelView>();
+                m_ChartFloatingPanelView = UISystem.CreateViewController<ChartFloatingPanelView>();
                 m_ChartFloatingPanel.SetViewController(m_ChartFloatingPanelView);
 
                 m_RootTransform.gameObject.SetActive(false);
             }
-            catch (System.Exception l_Exception)
+            catch (Exception l_Exception)
             {
-                Logger.Instance.Error("[ChatPlexMod_SongChartVisualizer][SongChartVisualizer.OnEnable] Failed to destroy floating panel");
+                Logger.Instance.Error(
+                    "[ChatPlexMod_SongChartVisualizer][SongChartVisualizer.OnEnable] Failed to destroy floating panel");
                 Logger.Instance.Error(l_Exception);
             }
         }
+
         /// <summary>
         /// Disable the Module
         /// </summary>
@@ -92,27 +115,28 @@ namespace ChatPlexMod_SongChartVisualizer
                 if (m_RootTransform == null)
                     return;
 
-                CP_SDK.UI.UISystem.DestroyUI(ref m_ChartFloatingPanel, ref m_ChartFloatingPanelView);
+                UISystem.DestroyUI(ref m_ChartFloatingPanel, ref m_ChartFloatingPanelView);
 
                 GameObject.Destroy(m_RootTransform.gameObject);
 
                 /// Reset variables
-                m_RootTransform             = null;
+                m_RootTransform = null;
             }
-            catch (System.Exception l_Exception)
+            catch (Exception l_Exception)
             {
-                Logger.Instance.Error("[ChatPlexMod_SongChartVisualizer][SongChartVisualizer.OnDisable] Failed to destroy floating panel");
+                Logger.Instance.Error(
+                    "[ChatPlexMod_SongChartVisualizer][SongChartVisualizer.OnDisable] Failed to destroy floating panel");
                 Logger.Instance.Error(l_Exception);
             }
 
-            CP_SDK.UI.UISystem.DestroyUI(ref m_SettingsLeftView);
-            CP_SDK.UI.UISystem.DestroyUI(ref m_SettingsMainView);
-            CP_SDK.UI.UISystem.DestroyUI(ref m_SettingsRightView);
+            UISystem.DestroyUI(ref m_SettingsLeftView);
+            UISystem.DestroyUI(ref m_SettingsMainView);
+            UISystem.DestroyUI(ref m_SettingsRightView);
 
             /// Unbind event
-            CP_SDK.ChatPlexSDK.OnGenericSceneChange -= ChatPlexSDK_OnGenericSceneChange;
+            ChatPlexSDK.OnGenericSceneChange -= ChatPlexSDK_OnGenericSceneChange;
 #if BEATSABER
-            CP_SDK_BS.Game.Logic.OnLevelStarted -= Game_LevelStarted;
+            Logic.OnLevelStarted -= Game_LevelStarted;
 #else
 #error Missing game implementation
 #endif
@@ -124,11 +148,12 @@ namespace ChatPlexMod_SongChartVisualizer
         /// <summary>
         /// Get Module settings UI
         /// </summary>
-        protected override (CP_SDK.UI.IViewController, CP_SDK.UI.IViewController, CP_SDK.UI.IViewController) GetSettingsViewControllersImplementation()
+        protected override (IViewController, IViewController, IViewController)
+            GetSettingsViewControllersImplementation()
         {
-            if (m_SettingsLeftView == null)     m_SettingsLeftView  = CP_SDK.UI.UISystem.CreateViewController<UI.SettingsLeftView>();
-            if (m_SettingsMainView == null)     m_SettingsMainView  = CP_SDK.UI.UISystem.CreateViewController<UI.SettingsMainView>();
-            if (m_SettingsRightView == null)    m_SettingsRightView = CP_SDK.UI.UISystem.CreateViewController<UI.SettingsRightView>();
+            if (m_SettingsLeftView  == null) m_SettingsLeftView  = UISystem.CreateViewController<SettingsLeftView>();
+            if (m_SettingsMainView  == null) m_SettingsMainView  = UISystem.CreateViewController<SettingsMainView>();
+            if (m_SettingsRightView == null) m_SettingsRightView = UISystem.CreateViewController<SettingsRightView>();
 
             /// Change main view
             return (m_SettingsMainView, m_SettingsLeftView, m_SettingsRightView);
@@ -141,9 +166,9 @@ namespace ChatPlexMod_SongChartVisualizer
         /// On generic scene change
         /// </summary>
         /// <param name="p_GenericScene"></param>
-        private void ChatPlexSDK_OnGenericSceneChange(CP_SDK.EGenericScene p_GenericScene)
+        private void ChatPlexSDK_OnGenericSceneChange(EGenericScene p_GenericScene)
         {
-            if (p_GenericScene != CP_SDK.EGenericScene.Menu)
+            if (p_GenericScene != EGenericScene.Menu)
                 return;
 
             m_RootTransform.gameObject.SetActive(false);
@@ -153,14 +178,14 @@ namespace ChatPlexMod_SongChartVisualizer
         /// When a level start
         /// </summary>
         /// <param name="p_Data">Level data</param>
-        private void Game_LevelStarted(CP_SDK_BS.Game.LevelData p_Data)
+        private void Game_LevelStarted(LevelData p_Data)
         {
             /// Not enabled in multi-player
-            if (p_Data.Type == CP_SDK_BS.Game.LevelType.Multiplayer)
+            if (p_Data.Type == LevelType.Multiplayer)
                 return;
 
             /// Start the task
-            CP_SDK.Unity.MTCoroutineStarter.Start(PrepareFloatingPanel());
+            MTCoroutineStarter.Start(PrepareFloatingPanel());
         }
 #else
 #error Missing game implementation
@@ -179,11 +204,13 @@ namespace ChatPlexMod_SongChartVisualizer
 
             if (p_Enabled)
             {
-                m_ChartFloatingPanel.SetTransformDirect(new Vector3(3.38f, 1.20f, 2.29f), new Vector3(0.00f, 58.00f, 0.00f));
-                m_ChartFloatingPanel.SetLockIcon(CP_SDK.UI.Components.CFloatingPanel.ECorner.None);
-                m_ChartFloatingPanelView.SetGraph(Data.GraphBuilder.GetSampleNPSGraph());
+                m_ChartFloatingPanel.SetTransformDirect(new Vector3(3.38f, 1.20f,  2.29f),
+                                                        new Vector3(0.00f, 58.00f, 0.00f));
+                m_ChartFloatingPanel.SetLockIcon(CFloatingPanel.ECorner.None);
+                m_ChartFloatingPanelView.SetGraph(GraphBuilder.GetSampleNPSGraph());
             }
         }
+
         /// <summary>
         /// Update style
         /// </summary>
@@ -206,6 +233,7 @@ namespace ChatPlexMod_SongChartVisualizer
             else if (m_RootTransform)
                 m_RootTransform.localScale = Vector3.one;
         }
+
         /// <summary>
         /// Set visible
         /// </summary>
@@ -230,35 +258,39 @@ namespace ChatPlexMod_SongChartVisualizer
             yield return new WaitForEndOfFrame();
 
 #if BEATSABER
-            if (CP_SDK_BS.Game.Logic.LevelData?.Data?.playerSpecificSettings?.noTextsAndHuds ?? false)
+            if (Logic.LevelData?.Data?.playerSpecificSettings?.noTextsAndHuds ?? false)
             {
                 m_RootTransform.gameObject.SetActive(false);
                 yield break;
             }
 
-            var l_TransformedBeatmapData    = CP_SDK_BS.Game.Logic.LevelData?.Data?.transformedBeatmapData;
-            var l_AudioClip                 = CP_SDK_BS.Game.Logic.LevelData?.Data?.songAudioClip;
-            var l_SongDuration              = l_AudioClip?.length ?? -1f;
+            IReadonlyBeatmapData l_TransformedBeatmapData = Logic.LevelData?.Data?.transformedBeatmapData;
+            AudioClip            l_AudioClip              = Logic.LevelData?.Data?.songAudioClip;
+            float                l_SongDuration           = l_AudioClip?.length ?? -1f;
 
-            if (l_TransformedBeatmapData    == null
-                || l_AudioClip              == null
-                || l_SongDuration           == -1f)
-            {
+            if (l_TransformedBeatmapData == null
+             || l_AudioClip              == null
+             || l_SongDuration           == -1f)
                 yield break;
-            }
 
-            var l_HasRotation = CP_SDK_BS.Game.Logic.LevelData?.HasRotations ?? false;
+            bool l_HasRotation = Logic.LevelData?.HasRotations ?? false;
 #else
 #error Missing game implementation
 #endif
-            var l_Position = l_HasRotation ? SCVConfig.Instance.ChartRotatingPosition : SCVConfig.Instance.ChartStandardPosition;
-            var l_Rotation = l_HasRotation ? SCVConfig.Instance.ChartRotatingRotation : SCVConfig.Instance.ChartStandardRotation;
+            Vector3 l_Position = l_HasRotation
+                ? SCVConfig.Instance.ChartRotatingPosition
+                : SCVConfig.Instance.ChartStandardPosition;
+            Vector3 l_Rotation = l_HasRotation
+                ? SCVConfig.Instance.ChartRotatingRotation
+                : SCVConfig.Instance.ChartStandardRotation;
 
             m_ChartFloatingPanel.SetTransformDirect(l_Position, l_Rotation);
             m_RootTransform.gameObject.SetActive(true);
 
-            m_ChartFloatingPanelView.SetGraph(Data.GraphBuilder.BuildNPSGraph(l_TransformedBeatmapData, l_SongDuration));
-            m_ChartFloatingPanel.SetLockIcon(SCVConfig.Instance.ShowLockIcon ? CP_SDK.UI.Components.CFloatingPanel.ECorner.TopRight : CP_SDK.UI.Components.CFloatingPanel.ECorner.None);
+            m_ChartFloatingPanelView.SetGraph(GraphBuilder.BuildNPSGraph(l_TransformedBeatmapData, l_SongDuration));
+            m_ChartFloatingPanel.SetLockIcon(SCVConfig.Instance.ShowLockIcon
+                                                 ? CFloatingPanel.ECorner.TopRight
+                                                 : CFloatingPanel.ECorner.None);
 
 #if BEATSABER
             var l_Waiter = new WaitForSeconds(0.25f);
@@ -270,7 +302,7 @@ namespace ChatPlexMod_SongChartVisualizer
                 if (m_AudioTimeSyncController != null)
                     break;
 
-                if (CP_SDK.ChatPlexSDK.ActiveGenericScene != CP_SDK.EGenericScene.Playing)
+                if (ChatPlexSDK.ActiveGenericScene != EGenericScene.Playing)
                     yield break;
 
                 yield return l_Waiter;
@@ -281,17 +313,18 @@ namespace ChatPlexMod_SongChartVisualizer
             var l_RotationFollow = null as Transform;
             if (l_HasRotation)
             {
-                var l_Atempt = 0;
+                int l_Atempt = 0;
                 while (l_RotationFollow == null)
                 {
-                    var l_FlyingGameHUDRotation = Resources.FindObjectsOfTypeAll<FlyingGameHUDRotation>().FirstOrDefault();
+                    FlyingGameHUDRotation l_FlyingGameHUDRotation =
+                        Resources.FindObjectsOfTypeAll<FlyingGameHUDRotation>().FirstOrDefault();
                     if (l_FlyingGameHUDRotation != null)
                     {
                         l_RotationFollow = l_FlyingGameHUDRotation.transform;
                         break;
                     }
 
-                    if (CP_SDK.ChatPlexSDK.ActiveGenericScene != CP_SDK.EGenericScene.Playing)
+                    if (ChatPlexSDK.ActiveGenericScene != EGenericScene.Playing)
                         yield break;
 
                     l_Atempt++;
@@ -310,6 +343,7 @@ namespace ChatPlexMod_SongChartVisualizer
             if (!l_RotationFollow && m_RootTransform)
                 m_RootTransform.localRotation = Quaternion.identity;
         }
+
         /// <summary>
         /// When the floating panel is moved
         /// </summary>
@@ -318,7 +352,7 @@ namespace ChatPlexMod_SongChartVisualizer
         private void ChartFloatingPanel_OnRelease(Vector3 p_LocalPosition, Vector3 p_LocalEulerAngles)
         {
 #if BEATSABER
-            var l_HasRotation = CP_SDK_BS.Game.Logic.LevelData?.HasRotations ?? false;
+            bool l_HasRotation = Logic.LevelData?.HasRotations ?? false;
 #else
 #error Missing game implementation
 #endif

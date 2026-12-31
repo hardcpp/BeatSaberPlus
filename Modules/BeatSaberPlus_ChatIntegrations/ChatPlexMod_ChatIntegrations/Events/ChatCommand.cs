@@ -1,9 +1,13 @@
-using ChatPlexMod_ChatIntegrations.Interfaces;
-using CP_SDK.XUI;
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using ChatPlexMod_ChatIntegrations.Conditions;
+using ChatPlexMod_ChatIntegrations.Interfaces;
+using ChatPlexMod_ChatIntegrations.Models;
+using ChatPlexMod_ChatIntegrations.UI;
+using CP_SDK.Chat.Interfaces;
+using CP_SDK.XUI;
+using TMPro;
 using UnityEngine;
 
 namespace ChatPlexMod_ChatIntegrations.Events
@@ -26,15 +30,15 @@ namespace ChatPlexMod_ChatIntegrations.Events
         public ChatCommand()
         {
             /// Build provided values list
-            ProvidedValues = new List<(EValueType, string)>()
+            ProvidedValues = new List<(EValueType, string)>
             {
-                (EValueType.Emotes,  "MessageEmotes"),
+                (EValueType.Emotes, "MessageEmotes"),
                 (EValueType.Integer, "MessageNumber"),
-                (EValueType.String,  "MessageContent"),
-                (EValueType.String,  "UserName")
+                (EValueType.String, "MessageContent"),
+                (EValueType.String, "UserName")
             }.AsReadOnly();
 
-            RegisterCustomCondition("User_Permissions", () => new Conditions.User_Permissions(), true);
+            RegisterCustomCondition("User_Permissions", () => new User_Permissions(), true);
 
             /// Build possible list
             AvailableConditions = new List<string>()
@@ -52,7 +56,7 @@ namespace ChatPlexMod_ChatIntegrations.Events
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        private XUIText m_CurrentCommandText = null;
+        private XUIText m_CurrentCommandText;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -61,21 +65,20 @@ namespace ChatPlexMod_ChatIntegrations.Events
         /// Build editing UI
         /// </summary>
         /// <param name="p_Parent">Parent transform</param>
-        public override sealed void BuildUI(Transform p_Parent)
+        public sealed override void BuildUI(Transform p_Parent)
         {
             XUIElements = new IXUIElement[]
             {
                 XUIVLayout.Make(
-                    XUIText.Make(   "This event will be triggered when someone uses the command which you've configured\n" +
-                                    "You can change the command by clicking the rebind button bellow")
-                        .SetAlign(TMPro.TextAlignmentOptions.Midline)
-                )
-                .SetBackground(true),
-
+                        XUIText.Make(
+                                "This event will be triggered when someone uses the command which you've configured\n" +
+                                "You can change the command by clicking the rebind button bellow")
+                            .SetAlign(TextAlignmentOptions.Midline)
+                    )
+                    .SetBackground(true),
                 XUIText.Make("Current command : ")
-                    .SetAlign(TMPro.TextAlignmentOptions.Midline)
+                    .SetAlign(TextAlignmentOptions.Midline)
                     .Bind(ref m_CurrentCommandText),
-
                 XUIPrimaryButton.Make("Rebind", OnRebindButton)
             };
 
@@ -83,23 +86,26 @@ namespace ChatPlexMod_ChatIntegrations.Events
 
             UpdateUI();
         }
+
         /// <summary>
         /// Update UI component values
         /// </summary>
         private void UpdateUI() => m_CurrentCommandText.Element.SetText("Current command: " + Model.Command);
+
         /// <summary>
         /// Rebind button pressed
         /// </summary>
         private void OnRebindButton()
         {
-            UI.SettingsMainView.Instance.ShowKeyboardModal(Model.Command, (p_Result) =>
+            SettingsMainView.Instance.ShowKeyboardModal(Model.Command, p_Result =>
             {
                 if (p_Result.Length > 0 && p_Result[0] != '!')
                     p_Result = "!" + p_Result;
 
-                var l_FirstSpaceIndex = p_Result.IndexOf(' ');
+                int l_FirstSpaceIndex = p_Result.IndexOf(' ');
 
-                Model.Command = (l_FirstSpaceIndex != -1 ? p_Result.Substring(0, l_FirstSpaceIndex) : p_Result).ToLower();
+                Model.Command =
+                    (l_FirstSpaceIndex != -1 ? p_Result.Substring(0, l_FirstSpaceIndex) : p_Result).ToLower();
 
                 /// Update UI
                 UpdateUI();
@@ -113,47 +119,51 @@ namespace ChatPlexMod_ChatIntegrations.Events
         /// Handle
         /// </summary>
         /// <param name="p_Context">Event context</param>
-        protected override sealed bool CanBeExecuted(Models.EventContext p_Context)
+        protected sealed override bool CanBeExecuted(EventContext p_Context)
         {
             /// Ensure that we have all data
-            if (p_Context.Type != ETriggerType.ChatMessage || p_Context.ChatService == null || p_Context.Channel == null || p_Context.User == null || p_Context.Message == null)
+            if (p_Context.Type    != ETriggerType.ChatMessage || p_Context.ChatService == null ||
+                p_Context.Channel == null                     || p_Context.User == null || p_Context.Message == null)
                 return false;
 
             /// Look for command sign
             if (p_Context.Message.Message.Length < 2 || p_Context.Message.Message[0] != '!')
                 return false;
 
-            var l_FirstSpaceIndex   = p_Context.Message.Message.IndexOf(' ');
-            var l_Command           = (l_FirstSpaceIndex != -1 ? p_Context.Message.Message.Substring(0, l_FirstSpaceIndex) : p_Context.Message.Message).ToLower();
+            int l_FirstSpaceIndex = p_Context.Message.Message.IndexOf(' ');
+            string l_Command = (l_FirstSpaceIndex != -1
+                ? p_Context.Message.Message.Substring(0, l_FirstSpaceIndex)
+                : p_Context.Message.Message).ToLower();
 
             return l_Command == Model.Command;
         }
+
         /// <summary>
         /// Build provided value dictionary
         /// </summary>
         /// <param name="p_Context">Event context</param>
-        protected override sealed void BuildProvidedValues(Models.EventContext p_Context)
+        protected sealed override void BuildProvidedValues(EventContext p_Context)
         {
-            var l_FirstSpaceIndex = p_Context.Message.Message.IndexOf(' ');
+            int l_FirstSpaceIndex = p_Context.Message.Message.IndexOf(' ');
 
-            var l_Emotes    = p_Context.Message.Emotes;
-            var l_Number    = (Int64?)null;
-            var l_Content   = null as string;
+            IChatEmote[] l_Emotes  = p_Context.Message.Emotes;
+            long?        l_Number  = null;
+            string       l_Content = null;
 
             if (l_FirstSpaceIndex != -1)
             {
-                var l_Remaining = p_Context.Message.Message.Substring(l_FirstSpaceIndex + 1);
+                string l_Remaining = p_Context.Message.Message.Substring(l_FirstSpaceIndex + 1);
 
-                if (Int64.TryParse(Regex.Match(l_Remaining, @"-?\d+").Value, out var l_NumberVal))
-                    l_Number = (Int64?)l_NumberVal;
+                if (long.TryParse(Regex.Match(l_Remaining, @"-?\d+").Value, out long l_NumberVal))
+                    l_Number = l_NumberVal;
 
                 l_Content = l_Remaining;
             }
 
-            p_Context.AddValue(EValueType.String,   "UserName",         p_Context.User.DisplayName);
-            p_Context.AddValue(EValueType.Emotes,   "MessageEmotes",    l_Emotes);
-            p_Context.AddValue(EValueType.Integer,  "MessageNumber",    l_Number);
-            p_Context.AddValue(EValueType.String,   "MessageContent",   l_Content);
+            p_Context.AddValue(EValueType.String,  "UserName",       p_Context.User.DisplayName);
+            p_Context.AddValue(EValueType.Emotes,  "MessageEmotes",  l_Emotes);
+            p_Context.AddValue(EValueType.Integer, "MessageNumber",  l_Number);
+            p_Context.AddValue(EValueType.String,  "MessageContent", l_Content);
         }
     }
 }

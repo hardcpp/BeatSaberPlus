@@ -1,5 +1,5 @@
-﻿using HarmonyLib;
-using System;
+﻿using System;
+using HarmonyLib;
 using UnityEngine;
 
 namespace ChatPlexMod_MenuMusic.Patches
@@ -14,9 +14,8 @@ namespace ChatPlexMod_MenuMusic.Patches
 
         // Both song-list previews and the automatic return to menu music use this overload.
         [HarmonyPostfix]
-        [HarmonyPatch(nameof(SongPreviewPlayer.CrossfadeTo), new Type[] {
-            typeof(AudioClip), typeof(float), typeof(float), typeof(float), typeof(bool), typeof(Action)
-        })]
+        [HarmonyPatch(nameof(SongPreviewPlayer.CrossfadeTo), typeof(AudioClip), typeof(float), typeof(float),
+                      typeof(float), typeof(bool), typeof(Action))]
         internal static void Postfix(SongPreviewPlayer __instance)
             => MenuMusic.Instance?.ApplyPlaybackVolume(__instance);
     }

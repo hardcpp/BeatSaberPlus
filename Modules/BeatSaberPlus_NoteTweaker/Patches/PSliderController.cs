@@ -8,10 +8,10 @@ namespace BeatSaberPlus_NoteTweaker.Patches
     /// SliderController patch
     /// </summary>
     [HarmonyPatch(typeof(SliderController))]
-    [HarmonyPatch(nameof(SliderController.Init))]
+    [HarmonyPatch(nameof(Init))]
     public class PSliderController : SliderController
     {
-        private static bool m_Enabled = false;
+        private static bool  m_Enabled;
         private static float m_Opacity = 1.0f;
 
         ////////////////////////////////////////////////////////////////////////////

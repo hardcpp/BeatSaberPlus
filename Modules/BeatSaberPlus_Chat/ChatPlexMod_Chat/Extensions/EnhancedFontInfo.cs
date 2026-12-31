@@ -1,7 +1,7 @@
 ﻿using System.Collections.Concurrent;
+using CP_SDK.Unity;
 using TMPro;
 using UnityEngine.TextCore;
-using System;
 
 namespace ChatPlexMod_Chat.Extensions
 {
@@ -39,19 +39,24 @@ namespace ChatPlexMod_Chat.Extensions
         /// <summary>
         /// Mutex
         /// </summary>
-        private object m_Lock = new object();
+        private readonly object m_Lock = new object();
+
         /// <summary>
         /// Next replace char
         /// </summary>
-        private UInt32 m_NextReplaceChar = 0xE000;
+        private uint m_NextReplaceChar = 0xE000;
+
         /// <summary>
         /// Character lookup table
         /// </summary>
-        private ConcurrentDictionary<string, uint> m_ReplaceCharacters = new ConcurrentDictionary<string, uint>();
+        private readonly ConcurrentDictionary<string, uint> m_ReplaceCharacters =
+            new ConcurrentDictionary<string, uint>();
+
         /// <summary>
         /// Image info lookup table
         /// </summary>
-        private ConcurrentDictionary<uint, CP_SDK.Unity.EnhancedImage> m_ImageInfos = new ConcurrentDictionary<uint, CP_SDK.Unity.EnhancedImage>();
+        private readonly ConcurrentDictionary<uint, EnhancedImage> m_ImageInfos =
+            new ConcurrentDictionary<uint, EnhancedImage>();
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -59,7 +64,7 @@ namespace ChatPlexMod_Chat.Extensions
         /// <summary>
         /// Font instance
         /// </summary>
-        internal TMP_FontAsset Font { get; private set; }
+        internal TMP_FontAsset Font { get; }
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -68,7 +73,10 @@ namespace ChatPlexMod_Chat.Extensions
         /// Constructor
         /// </summary>
         /// <param name="p_Font">Font instance</param>
-        internal EnhancedFontInfo(TMP_FontAsset p_Font) => Font = p_Font;
+        internal EnhancedFontInfo(TMP_FontAsset p_Font)
+        {
+            Font = p_Font;
+        }
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -80,6 +88,7 @@ namespace ChatPlexMod_Chat.Extensions
         /// <returns></returns>
         internal bool HasReplaceCharacter(string p_ImageID)
             => m_ReplaceCharacters.ContainsKey(p_ImageID);
+
         /// <summary>
         /// Try get replace character for image ID
         /// </summary>
@@ -99,13 +108,14 @@ namespace ChatPlexMod_Chat.Extensions
         /// <returns></returns>
         internal bool HasImageInfo(uint p_ReplaceCharacter)
             => m_ImageInfos.ContainsKey(p_ReplaceCharacter);
+
         /// <summary>
         /// Try get image info for replace character
         /// </summary>
         /// <param name="p_ImageID">ID of the image</param>
         /// <param name="p_ImageInfo">Result image info</param>
         /// <returns></returns>
-        internal bool TryGetImageInfo(uint p_ReplaceCharacter, out CP_SDK.Unity.EnhancedImage p_ImageInfo)
+        internal bool TryGetImageInfo(uint p_ReplaceCharacter, out EnhancedImage p_ImageInfo)
             => m_ImageInfos.TryGetValue(p_ReplaceCharacter, out p_ImageInfo);
 
         ////////////////////////////////////////////////////////////////////////////
@@ -117,7 +127,7 @@ namespace ChatPlexMod_Chat.Extensions
         /// <param name="p_ImageInfo">Image info to register</param>
         /// <param name="p_ReplaceCharacter">Out replace character</param>
         /// <returns></returns>
-        internal bool TryRegisterImageInfo(CP_SDK.Unity.EnhancedImage p_ImageInfo, out uint p_ReplaceCharacter)
+        internal bool TryRegisterImageInfo(EnhancedImage p_ImageInfo, out uint p_ReplaceCharacter)
         {
             p_ReplaceCharacter = 0;
 
@@ -128,7 +138,7 @@ namespace ChatPlexMod_Chat.Extensions
             {
                 lock (m_Lock)
                 {
-                    if (m_ReplaceCharacters.TryGetValue(p_ImageInfo.ImageID, out var l_ExistingReplaceCharacter))
+                    if (m_ReplaceCharacters.TryGetValue(p_ImageInfo.ImageID, out uint l_ExistingReplaceCharacter))
                     {
                         p_ReplaceCharacter = l_ExistingReplaceCharacter;
                         return true;
@@ -139,10 +149,12 @@ namespace ChatPlexMod_Chat.Extensions
                         l_ReplaceCharacter = GetNextReplaceChar();
                     while (Font.characterLookupTable.ContainsKey(l_ReplaceCharacter));
 
-                    var l_Glypth = new Glyph(l_ReplaceCharacter, new GlyphMetrics(0, 0, 0, 0, p_ImageInfo.Width), new GlyphRect(0, 0, 0, 0));
+                    var l_Glypth = new Glyph(l_ReplaceCharacter, new GlyphMetrics(0, 0, 0, 0, p_ImageInfo.Width),
+                                             new GlyphRect(0, 0, 0, 0));
 
 #if BEATSABER || UNITY_TESTING || SYNTHRIDERS || AUDIOTRIP || BOOMBOX || DANCEDASH
-                    Font.characterLookupTable.Add(l_ReplaceCharacter, new TMP_Character(l_ReplaceCharacter, Font, l_Glypth));
+                    Font.characterLookupTable.Add(l_ReplaceCharacter,
+                                                  new TMP_Character(l_ReplaceCharacter, Font, l_Glypth));
 #else
 #error Missing game implementation
 #endif
@@ -166,14 +178,15 @@ namespace ChatPlexMod_Chat.Extensions
         /// Get next replacement character
         /// </summary>
         /// <returns></returns>
-        private UInt32 GetNextReplaceChar()
+        private uint GetNextReplaceChar()
         {
             uint l_Result = m_NextReplaceChar++;
 
             /// If we used up all the Private Use Area characters, move onto Supplementary Private Use Area-A
             if (m_NextReplaceChar > 0xF8FF && m_NextReplaceChar < 0xF0000)
             {
-                Logger.Instance.Error("[Modules.Chat.Extensions][EnhancedFontInfo.GetNextReplaceChar] Font is out of characters! Switching to overflow range.");
+                Logger.Instance.Error(
+                    "[Modules.Chat.Extensions][EnhancedFontInfo.GetNextReplaceChar] Font is out of characters! Switching to overflow range.");
                 m_NextReplaceChar = 0xF0000;
             }
 

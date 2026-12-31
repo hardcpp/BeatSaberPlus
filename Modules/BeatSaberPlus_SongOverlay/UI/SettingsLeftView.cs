@@ -1,4 +1,6 @@
-﻿using CP_SDK.XUI;
+﻿using CP_SDK.UI;
+using CP_SDK.XUI;
+using TMPro;
 using UnityEngine;
 
 namespace BeatSaberPlus_SongOverlay.UI
@@ -6,27 +8,25 @@ namespace BeatSaberPlus_SongOverlay.UI
     /// <summary>
     /// Settings left view
     /// </summary>
-    internal sealed class SettingsLeftView : CP_SDK.UI.ViewController<SettingsLeftView>
+    internal sealed class SettingsLeftView : ViewController<SettingsLeftView>
     {
         /// <summary>
         /// On view creation
         /// </summary>
-        protected override sealed void OnViewCreation()
+        protected override void OnViewCreation()
         {
             Templates.FullRectLayout(
-                Templates.TitleBar("Information"),
-
-                Templates.ScrollableInfos(55,
-                    XUIText.Make($"This module provide a server for Web based song overlays!")
-                        .SetAlign(TMPro.TextAlignmentOptions.Left)
-                ),
-
-                Templates.ExpandedButtonsLine(
-                    XUIPrimaryButton.Make("Documentation", OnDocumentationButton)
+                    Templates.TitleBar("Information"),
+                    Templates.ScrollableInfos(55,
+                                              XUIText.Make("This module provide a server for Web based song overlays!")
+                                                  .SetAlign(TextAlignmentOptions.Left)
+                    ),
+                    Templates.ExpandedButtonsLine(
+                        XUIPrimaryButton.Make("Documentation", OnDocumentationButton)
+                    )
                 )
-            )
-            .SetBackground(true, null, true)
-            .BuildUI(transform);
+                .SetBackground(true, null, true)
+                .BuildUI(transform);
         }
 
         ////////////////////////////////////////////////////////////////////////////

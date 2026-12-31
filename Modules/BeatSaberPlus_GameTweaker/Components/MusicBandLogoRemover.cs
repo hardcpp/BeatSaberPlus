@@ -1,4 +1,5 @@
 ﻿using System.Linq;
+using CP_SDK_BS.Game;
 using UnityEngine;
 
 namespace BeatSaberPlus_GameTweaker.Components
@@ -19,10 +20,8 @@ namespace BeatSaberPlus_GameTweaker.Components
         /// <summary>
         /// On component first frame
         /// </summary>
-        private void Start()
-        {
-            m_AudioTimeSyncController = Resources.FindObjectsOfTypeAll<AudioTimeSyncController>().FirstOrDefault();
-        }
+        private void Start() => m_AudioTimeSyncController =
+            Resources.FindObjectsOfTypeAll<AudioTimeSyncController>().FirstOrDefault();
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -35,11 +34,11 @@ namespace BeatSaberPlus_GameTweaker.Components
             if (m_AudioTimeSyncController == null || !m_AudioTimeSyncController)
                 m_AudioTimeSyncController = Resources.FindObjectsOfTypeAll<AudioTimeSyncController>().FirstOrDefault();
 
-            if (CP_SDK_BS.Game.Logic.ActiveScene != CP_SDK_BS.Game.Logic.ESceneType.Playing
-                || m_AudioTimeSyncController == null
-                || !m_AudioTimeSyncController)
+            if (Logic.ActiveScene         != Logic.ESceneType.Playing
+             || m_AudioTimeSyncController == null
+             || !m_AudioTimeSyncController)
             {
-                GameObject.Destroy(gameObject);
+                Destroy(gameObject);
                 return;
             }
 
@@ -53,29 +52,32 @@ namespace BeatSaberPlus_GameTweaker.Components
             if (l_Object != null)
             {
                 l_Object.GetComponent<SpriteRenderer>().enabled = false;
-                GameObject.Destroy(gameObject);
+                Destroy(gameObject);
                 return;
             }
 
             /// LinkinPark
-            l_Object = Resources.FindObjectsOfTypeAll<GameObject>().FirstOrDefault(x => x.name == "LinkinParkTextLogoL");
+            l_Object = Resources.FindObjectsOfTypeAll<GameObject>()
+                .FirstOrDefault(x => x.name == "LinkinParkTextLogoL");
             if (l_Object != null)
             {
                 l_Object.GetComponent<SpriteRenderer>().enabled = false;
 
-                l_Object = Resources.FindObjectsOfTypeAll<GameObject>().FirstOrDefault(x => x.name == "LinkinParkTextLogoR");
+                l_Object = Resources.FindObjectsOfTypeAll<GameObject>()
+                    .FirstOrDefault(x => x.name == "LinkinParkTextLogoR");
                 if (l_Object != null)
                     l_Object.GetComponent<SpriteRenderer>().enabled = false;
 
-                l_Object = Resources.FindObjectsOfTypeAll<GameObject>().FirstOrDefault(x => x.name == "Logo" && x.transform.parent.name == "Environment");
+                l_Object = Resources.FindObjectsOfTypeAll<GameObject>()
+                    .FirstOrDefault(x => x.name == "Logo" && x.transform.parent.name == "Environment");
                 if (l_Object != null)
                     l_Object.GetComponent<SpriteRenderer>().enabled = false;
 
-                GameObject.Destroy(gameObject);
+                Destroy(gameObject);
                 return;
             }
 
-            GameObject.Destroy(gameObject);
+            Destroy(gameObject);
         }
     }
 }

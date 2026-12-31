@@ -1,4 +1,6 @@
-﻿using CP_SDK.XUI;
+﻿using CP_SDK.UI;
+using CP_SDK.XUI;
+using TMPro;
 using UnityEngine;
 
 namespace BeatSaberPlus_NoteTweaker.UI
@@ -6,11 +8,11 @@ namespace BeatSaberPlus_NoteTweaker.UI
     /// <summary>
     /// Settings left view
     /// </summary>
-    internal sealed class SettingsLeftView : CP_SDK.UI.ViewController<SettingsLeftView>
+    internal sealed class SettingsLeftView : ViewController<SettingsLeftView>
     {
         private static readonly string s_InformationStr =
-                     "<b>Note Tweaker</b>"
-            + "\n" + "<i><color=#CCCCCCFF>This module allows you to customize the default notes</color></i>";
+            "<b>Note Tweaker</b>"
+          + "\n" + "<i><color=#CCCCCCFF>This module allows you to customize the default notes</color></i>";
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -18,22 +20,20 @@ namespace BeatSaberPlus_NoteTweaker.UI
         /// <summary>
         /// On view creation
         /// </summary>
-        protected override sealed void OnViewCreation()
+        protected override void OnViewCreation()
         {
             Templates.FullRectLayout(
-                Templates.TitleBar("Information"),
-
-                Templates.ScrollableInfos(55,
-                    XUIText.Make(s_InformationStr)
-                        .SetAlign(TMPro.TextAlignmentOptions.Left)
-                ),
-
-                Templates.ExpandedButtonsLine(
-                    XUISecondaryButton.Make("Documentation", OnDocumentationButton)
+                    Templates.TitleBar("Information"),
+                    Templates.ScrollableInfos(55,
+                                              XUIText.Make(s_InformationStr)
+                                                  .SetAlign(TextAlignmentOptions.Left)
+                    ),
+                    Templates.ExpandedButtonsLine(
+                        XUISecondaryButton.Make("Documentation", OnDocumentationButton)
+                    )
                 )
-            )
-            .SetBackground(true, null, true)
-            .BuildUI(transform);
+                .SetBackground(true, null, true)
+                .BuildUI(transform);
         }
 
         ////////////////////////////////////////////////////////////////////////////

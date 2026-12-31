@@ -1,5 +1,6 @@
 ﻿using System.Collections;
 using System.Linq;
+using CP_SDK.Unity;
 using UnityEngine;
 
 namespace BeatSaberPlus_GameTweaker.Managers
@@ -14,23 +15,23 @@ namespace BeatSaberPlus_GameTweaker.Managers
         /// </summary>
         private class CustomColorSO : ColorSO
         {
-            public Color _color;
+            public          Color _color;
             public override Color color => _color;
         }
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        private static MenuLightsManager m_MenuLightsManager;
+        private static MenuLightsManager  m_MenuLightsManager;
         private static MenuLightsPresetSO m_DefaultPreset;
         private static MenuLightsPresetSO m_LevelClearedPreset;
         private static MenuLightsPresetSO m_LevelFailedPreset;
         private static (float, ColorSO)[] m_DefaultPresetBackup;
         private static (float, ColorSO)[] m_LevelClearedPresetBackup;
         private static (float, ColorSO)[] m_LevelFailedPresetBackup;
-        private static CustomColorSO m_Custom_Default;
-        private static CustomColorSO m_Custom_Cleared;
-        private static CustomColorSO m_Custom_Failed;
+        private static CustomColorSO      m_Custom_Default;
+        private static CustomColorSO      m_Custom_Cleared;
+        private static CustomColorSO      m_Custom_Failed;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -43,7 +44,7 @@ namespace BeatSaberPlus_GameTweaker.Managers
             m_Custom_Default = CustomColorSO.CreateInstance<CustomColorSO>();
             m_Custom_Cleared = CustomColorSO.CreateInstance<CustomColorSO>();
             m_Custom_Failed  = CustomColorSO.CreateInstance<CustomColorSO>();
-            CP_SDK.Unity.MTCoroutineStarter.Start(Coroutine_InitLate());
+            MTCoroutineStarter.Start(Coroutine_InitLate());
         }
 
         ////////////////////////////////////////////////////////////////////////////
@@ -57,7 +58,7 @@ namespace BeatSaberPlus_GameTweaker.Managers
             if (!m_DefaultPreset)
                 return;
 
-            var l_Enabled = GTConfig.Instance.MainMenu.OverrideMenuEnvColors;
+            bool l_Enabled = GTConfig.Instance.MainMenu.OverrideMenuEnvColors;
 
             if (!l_Enabled)
             {
@@ -74,6 +75,7 @@ namespace BeatSaberPlus_GameTweaker.Managers
                         m_LevelClearedPreset.lightIdColorPairs[l_I].intensity = m_LevelClearedPresetBackup[l_I].Item1;
                         m_LevelClearedPreset.lightIdColorPairs[l_I].baseColor = m_LevelClearedPresetBackup[l_I].Item2;
                     }
+
                     for (int l_I = 0; l_I < m_LevelFailedPresetBackup.Length; ++l_I)
                     {
                         m_LevelFailedPreset.lightIdColorPairs[l_I].intensity = m_LevelFailedPresetBackup[l_I].Item1;
@@ -111,9 +113,9 @@ namespace BeatSaberPlus_GameTweaker.Managers
             }
             catch
             {
-
             }
         }
+
         /// <summary>
         /// Switch to base preset
         /// </summary>
@@ -124,7 +126,7 @@ namespace BeatSaberPlus_GameTweaker.Managers
 
             try
             {
-	            if (m_MenuLightsManager && m_DefaultPreset)
+                if (m_MenuLightsManager && m_DefaultPreset)
                 {
                     m_MenuLightsManager._preset = m_DefaultPreset;
                     m_MenuLightsManager.enabled = true;
@@ -133,9 +135,9 @@ namespace BeatSaberPlus_GameTweaker.Managers
             }
             catch
             {
-
             }
         }
+
         /// <summary>
         /// Switch to level cleared preset
         /// </summary>
@@ -155,9 +157,9 @@ namespace BeatSaberPlus_GameTweaker.Managers
             }
             catch
             {
-
             }
         }
+
         /// <summary>
         /// Switch to level failed preset
         /// </summary>
@@ -177,7 +179,6 @@ namespace BeatSaberPlus_GameTweaker.Managers
             }
             catch
             {
-
             }
         }
 
@@ -193,19 +194,21 @@ namespace BeatSaberPlus_GameTweaker.Managers
             yield return new WaitUntil(() => GameObject.FindObjectOfType<MenuLightsManager>());
             m_MenuLightsManager = GameObject.FindObjectOfType<MenuLightsManager>();
 
-            m_DefaultPreset         = m_MenuLightsManager._defaultPreset;
-            m_DefaultPresetBackup   = m_DefaultPreset.lightIdColorPairs.Select(x => (x.intensity, x.baseColor)).ToArray();
+            m_DefaultPreset       = m_MenuLightsManager._defaultPreset;
+            m_DefaultPresetBackup = m_DefaultPreset.lightIdColorPairs.Select(x => (x.intensity, x.baseColor)).ToArray();
 
             UpdateFromConfig();
 
             yield return new WaitUntil(() => GameObject.FindObjectOfType<SoloFreePlayFlowCoordinator>());
             var l_SoloFreePlayFlowCoordinator = GameObject.FindObjectOfType<SoloFreePlayFlowCoordinator>();
 
-            m_LevelClearedPreset    = l_SoloFreePlayFlowCoordinator._resultsClearedLightsPreset;
-            m_LevelFailedPreset     = l_SoloFreePlayFlowCoordinator._resultsFailedLightsPreset;
+            m_LevelClearedPreset = l_SoloFreePlayFlowCoordinator._resultsClearedLightsPreset;
+            m_LevelFailedPreset  = l_SoloFreePlayFlowCoordinator._resultsFailedLightsPreset;
 
-            m_LevelClearedPresetBackup  = m_LevelClearedPreset.lightIdColorPairs.Select(x => (x.intensity, x.baseColor)).ToArray();
-            m_LevelFailedPresetBackup   = m_LevelFailedPreset.lightIdColorPairs.Select(x => (x.intensity, x.baseColor)).ToArray();
+            m_LevelClearedPresetBackup = m_LevelClearedPreset.lightIdColorPairs.Select(x => (x.intensity, x.baseColor))
+                .ToArray();
+            m_LevelFailedPresetBackup =
+                m_LevelFailedPreset.lightIdColorPairs.Select(x => (x.intensity, x.baseColor)).ToArray();
 
             UpdateFromConfig();
         }
@@ -223,7 +226,8 @@ namespace BeatSaberPlus_GameTweaker.Managers
             if (!GTConfig.Instance.MainMenu.OverrideMenuEnvColors)
                 return preset;
 
-            if (m_LevelClearedPreset && m_LevelFailedPreset && (preset.name == m_LevelClearedPreset.name || preset.name == m_LevelFailedPreset.name))
+            if (m_LevelClearedPreset && m_LevelFailedPreset &&
+                (preset.name == m_LevelClearedPreset.name || preset.name == m_LevelFailedPreset.name))
                 return preset;
 
             return m_DefaultPreset;

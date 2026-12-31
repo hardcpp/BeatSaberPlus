@@ -1,14 +1,21 @@
-﻿using CP_SDK.XUI;
+﻿using BeatSaberPlus_ChatIntegrations.BeatSaber.Enums;
+using BeatSaberPlus_ChatRequest;
+using ChatPlexMod_ChatIntegrations.Enums;
+using ChatPlexMod_ChatIntegrations.Interfaces;
+using ChatPlexMod_ChatIntegrations.Models;
+using CP_SDK.Chat;
+using CP_SDK.UI;
+using CP_SDK.XUI;
 using UnityEngine;
 
 namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Conditions
 {
     public class ChatRequest_QueueDuration
-        : ChatPlexMod_ChatIntegrations.Interfaces.ICondition<ChatRequest_QueueDuration, Models.Conditions.ChatRequest_QueueDuration>
+        : ICondition<ChatRequest_QueueDuration, Models.Conditions.ChatRequest_QueueDuration>
     {
-        private XUIDropdown m_Comparison        = null;
-        private XUISlider   m_Duration          = null;
-        private XUIToggle   m_SendMessageOnFail = null;
+        private XUIDropdown m_Comparison;
+        private XUISlider   m_Duration;
+        private XUIToggle   m_SendMessageOnFail;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -18,36 +25,36 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Conditions
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        public override sealed void BuildUI(Transform p_Parent)
+        public sealed override void BuildUI(Transform p_Parent)
         {
-            XUIElements = new IXUIElement[]
+            XUIElements = new[]
             {
                 Templates.SettingsHGroup("Comparison",
-                    XUIDropdown.Make()
-                        .SetOptions(ChatPlexMod_ChatIntegrations.Enums.Comparison.S).SetValue(ChatPlexMod_ChatIntegrations.Enums.Comparison.ToStr(Model.Comparison))
-                        .OnValueChanged((_, __) => OnSettingChanged())
-                        .Bind(ref m_Comparison)
+                                         XUIDropdown.Make()
+                                             .SetOptions(Comparison.S).SetValue(Comparison.ToStr(Model.Comparison))
+                                             .OnValueChanged((_, __) => OnSettingChanged())
+                                             .Bind(ref m_Comparison)
                 ),
-
                 Templates.SettingsHGroup("Duration",
-                    XUISlider.Make()
-                        .SetMinValue(1.0f).SetMaxValue(10800.0f).SetIncrements(1.0f).SetInteger(true).SetFormatter(CP_SDK.UI.ValueFormatters.TimeShortBaseSeconds)
-                        .SetValue(Model.Duration).OnValueChanged((_) => OnSettingChanged())
-                        .Bind(ref m_Duration)
+                                         XUISlider.Make()
+                                             .SetMinValue(1.0f).SetMaxValue(10800.0f).SetIncrements(1.0f)
+                                             .SetInteger(true).SetFormatter(ValueFormatters.TimeShortBaseSeconds)
+                                             .SetValue(Model.Duration).OnValueChanged(_ => OnSettingChanged())
+                                             .Bind(ref m_Duration)
                 ),
-
                 Templates.SettingsHGroup("Send chat message on fail",
-                    XUIToggle.Make()
-                        .SetValue(Model.SendChatMessageOnFail)
-                        .OnValueChanged((_) => OnSettingChanged())
-                        .Bind(ref m_SendMessageOnFail)
-                ),
+                                         XUIToggle.Make()
+                                             .SetValue(Model.SendChatMessageOnFail)
+                                             .OnValueChanged(_ => OnSettingChanged())
+                                             .Bind(ref m_SendMessageOnFail)
+                )
             };
 
             BuildUIAuto(p_Parent);
 
             if (!ModulePresence.ChatRequest)
-                CP_SDK.Chat.Service.Multiplexer?.InternalBroadcastSystemMessage("ChatIntegrations: Condition failed, ChatRequest module is missing or disabled!");
+                Service.Multiplexer?.InternalBroadcastSystemMessage(
+                    "ChatIntegrations: Condition failed, ChatRequest module is missing or disabled!");
         }
 
         ////////////////////////////////////////////////////////////////////////////
@@ -55,7 +62,7 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Conditions
 
         private void OnSettingChanged()
         {
-            Model.Comparison            = ChatPlexMod_ChatIntegrations.Enums.Comparison.ToEnum(m_Comparison.Element.GetValue());
+            Model.Comparison            = Comparison.ToEnum(m_Comparison.Element.GetValue());
             Model.Duration              = (uint)m_Duration.Element.GetValue();
             Model.SendChatMessageOnFail = m_SendMessageOnFail.Element.GetValue();
         }
@@ -63,32 +70,38 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Conditions
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        public override bool Eval(ChatPlexMod_ChatIntegrations.Models.EventContext p_Context)
+        public override bool Eval(EventContext p_Context)
         {
             if (!ModulePresence.ChatRequest)
             {
-                CP_SDK.Chat.Service.Multiplexer?.InternalBroadcastSystemMessage("ChatIntegrations: Condition failed, ChatRequest module is missing or disabled!");
+                Service.Multiplexer?.InternalBroadcastSystemMessage(
+                    "ChatIntegrations: Condition failed, ChatRequest module is missing or disabled!");
                 return false;
             }
 
-            var l_ChatRequest = BeatSaberPlus_ChatRequest.ChatRequest.Instance;
+            ChatRequest l_ChatRequest = ChatRequest.Instance;
             if (l_ChatRequest == null || !l_ChatRequest.IsEnabled)
             {
-                if (Model.SendChatMessageOnFail && p_Context.ChatService != null && p_Context.Channel != null && p_Context.User != null)
-                    p_Context.ChatService.SendTextMessage(p_Context.Channel, $"! @{p_Context.User.DisplayName} chat request is not enabled");
+                if (Model.SendChatMessageOnFail && p_Context.ChatService != null && p_Context.Channel != null &&
+                    p_Context.User                                       != null)
+                    p_Context.ChatService.SendTextMessage(p_Context.Channel,
+                                                          $"! @{p_Context.User.DisplayName} chat request is not enabled");
 
                 return false;
             }
 
-            if (ChatPlexMod_ChatIntegrations.Enums.Comparison.Evaluate(Model.Comparison, (int)l_ChatRequest.QueueDuration, (int)Model.Duration))
+            if (Comparison.Evaluate(Model.Comparison, l_ChatRequest.QueueDuration, (int)Model.Duration))
                 return true;
 
-            if (Model.SendChatMessageOnFail && p_Context.ChatService != null && p_Context.Channel != null && p_Context.User != null)
+            if (Model.SendChatMessageOnFail && p_Context.ChatService != null && p_Context.Channel != null &&
+                p_Context.User                                       != null)
             {
-                if (Model.Comparison <= ChatPlexMod_ChatIntegrations.Enums.Comparison.E.Equal)
-                    p_Context.ChatService.SendTextMessage(p_Context.Channel, $"! @{p_Context.User.DisplayName} queue is too short");
+                if (Model.Comparison <= Comparison.E.Equal)
+                    p_Context.ChatService.SendTextMessage(p_Context.Channel,
+                                                          $"! @{p_Context.User.DisplayName} queue is too short");
                 else
-                    p_Context.ChatService.SendTextMessage(p_Context.Channel, $"! @{p_Context.User.DisplayName} queue is too long");
+                    p_Context.ChatService.SendTextMessage(p_Context.Channel,
+                                                          $"! @{p_Context.User.DisplayName} queue is too long");
             }
 
             return false;
@@ -99,11 +112,11 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Conditions
     ////////////////////////////////////////////////////////////////////////////
 
     public class ChatRequest_QueueSize
-        : ChatPlexMod_ChatIntegrations.Interfaces.ICondition<ChatRequest_QueueSize, Models.Conditions.ChatRequest_QueueSize>
+        : ICondition<ChatRequest_QueueSize, Models.Conditions.ChatRequest_QueueSize>
     {
-        private XUIDropdown m_Comparison        = null;
-        private XUISlider   m_Count             = null;
-        private XUIToggle   m_SendMessageOnFail = null;
+        private XUIDropdown m_Comparison;
+        private XUISlider   m_Count;
+        private XUIToggle   m_SendMessageOnFail;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -113,43 +126,42 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Conditions
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        public override sealed void BuildUI(Transform p_Parent)
+        public sealed override void BuildUI(Transform p_Parent)
         {
-            XUIElements = new IXUIElement[]
+            XUIElements = new[]
             {
                 Templates.SettingsHGroup("Comparison",
-                    XUIDropdown.Make()
-                        .SetOptions(ChatPlexMod_ChatIntegrations.Enums.Comparison.S).SetValue(ChatPlexMod_ChatIntegrations.Enums.Comparison.ToStr(Model.Comparison))
-                        .OnValueChanged((_, __) => OnSettingChanged())
-                        .Bind(ref m_Comparison)
+                                         XUIDropdown.Make()
+                                             .SetOptions(Comparison.S).SetValue(Comparison.ToStr(Model.Comparison))
+                                             .OnValueChanged((_, __) => OnSettingChanged())
+                                             .Bind(ref m_Comparison)
                 ),
-
                 Templates.SettingsHGroup("Count",
-                    XUISlider.Make()
-                        .SetMinValue(1.0f).SetMaxValue(200.0f).SetIncrements(1.0f).SetInteger(true).SetFormatter(CP_SDK.UI.ValueFormatters.TimeShortBaseSeconds)
-                        .SetValue(Model.Count).OnValueChanged((_) => OnSettingChanged())
-                        .Bind(ref m_Count)
+                                         XUISlider.Make()
+                                             .SetMinValue(1.0f).SetMaxValue(200.0f).SetIncrements(1.0f).SetInteger(true)
+                                             .SetFormatter(ValueFormatters.TimeShortBaseSeconds)
+                                             .SetValue(Model.Count).OnValueChanged(_ => OnSettingChanged())
+                                             .Bind(ref m_Count)
                 ),
-
                 Templates.SettingsHGroup("Send chat message on fail",
-                    XUIToggle.Make()
-                        .SetValue(Model.SendChatMessageOnFail)
-                        .OnValueChanged((_) => OnSettingChanged())
-                        .Bind(ref m_SendMessageOnFail)
-                ),
+                                         XUIToggle.Make()
+                                             .SetValue(Model.SendChatMessageOnFail)
+                                             .OnValueChanged(_ => OnSettingChanged())
+                                             .Bind(ref m_SendMessageOnFail)
+                )
             };
 
             BuildUIAuto(p_Parent);
 
             if (!ModulePresence.ChatRequest)
-                CP_SDK.Chat.Service.Multiplexer?.InternalBroadcastSystemMessage("ChatIntegrations: ChatRequest module is missing!");
+                Service.Multiplexer?.InternalBroadcastSystemMessage("ChatIntegrations: ChatRequest module is missing!");
         }
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
         private void OnSettingChanged()
         {
-            Model.Comparison            = ChatPlexMod_ChatIntegrations.Enums.Comparison.ToEnum(m_Comparison.Element.GetValue());
+            Model.Comparison            = Comparison.ToEnum(m_Comparison.Element.GetValue());
             Model.Count                 = (uint)m_Count.Element.GetValue();
             Model.SendChatMessageOnFail = m_SendMessageOnFail.Element.GetValue();
         }
@@ -157,32 +169,38 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Conditions
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        public override bool Eval(ChatPlexMod_ChatIntegrations.Models.EventContext p_Context)
+        public override bool Eval(EventContext p_Context)
         {
             if (!ModulePresence.ChatRequest)
             {
-                CP_SDK.Chat.Service.Multiplexer?.InternalBroadcastSystemMessage("ChatIntegrations: Condition failed, ChatRequest module is missing or disabled!");
+                Service.Multiplexer?.InternalBroadcastSystemMessage(
+                    "ChatIntegrations: Condition failed, ChatRequest module is missing or disabled!");
                 return false;
             }
 
-            var l_ChatRequest = BeatSaberPlus_ChatRequest.ChatRequest.Instance;
+            ChatRequest l_ChatRequest = ChatRequest.Instance;
             if (l_ChatRequest == null || !l_ChatRequest.IsEnabled)
             {
-                if (Model.SendChatMessageOnFail && p_Context.ChatService != null && p_Context.Channel != null && p_Context.User != null)
-                    p_Context.ChatService.SendTextMessage(p_Context.Channel, $"! @{p_Context.User.DisplayName} chat request is not enabled");
+                if (Model.SendChatMessageOnFail && p_Context.ChatService != null && p_Context.Channel != null &&
+                    p_Context.User                                       != null)
+                    p_Context.ChatService.SendTextMessage(p_Context.Channel,
+                                                          $"! @{p_Context.User.DisplayName} chat request is not enabled");
 
                 return false;
             }
 
-            if (ChatPlexMod_ChatIntegrations.Enums.Comparison.Evaluate(Model.Comparison, (int)l_ChatRequest.SongQueueCount, (int)Model.Count))
+            if (Comparison.Evaluate(Model.Comparison, l_ChatRequest.SongQueueCount, (int)Model.Count))
                 return true;
 
-            if (Model.SendChatMessageOnFail && p_Context.ChatService != null && p_Context.Channel != null && p_Context.User != null)
+            if (Model.SendChatMessageOnFail && p_Context.ChatService != null && p_Context.Channel != null &&
+                p_Context.User                                       != null)
             {
-                if (Model.Comparison <= ChatPlexMod_ChatIntegrations.Enums.Comparison.E.Equal)
-                    p_Context.ChatService.SendTextMessage(p_Context.Channel, $"! @{p_Context.User.DisplayName} queue is too small");
+                if (Model.Comparison <= Comparison.E.Equal)
+                    p_Context.ChatService.SendTextMessage(p_Context.Channel,
+                                                          $"! @{p_Context.User.DisplayName} queue is too small");
                 else
-                    p_Context.ChatService.SendTextMessage(p_Context.Channel, $"! @{p_Context.User.DisplayName} queue is too big");
+                    p_Context.ChatService.SendTextMessage(p_Context.Channel,
+                                                          $"! @{p_Context.User.DisplayName} queue is too big");
             }
 
             return false;
@@ -193,10 +211,10 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Conditions
     ////////////////////////////////////////////////////////////////////////////
 
     public class ChatRequest_QueueStatus
-        : ChatPlexMod_ChatIntegrations.Interfaces.ICondition<ChatRequest_QueueStatus, Models.Conditions.ChatRequest_QueueStatus>
+        : ICondition<ChatRequest_QueueStatus, Models.Conditions.ChatRequest_QueueStatus>
     {
-        private XUIDropdown m_Status            = null;
-        private XUIToggle   m_SendMessageOnFail = null;
+        private XUIDropdown m_Status;
+        private XUIToggle   m_SendMessageOnFail;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -206,29 +224,29 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Conditions
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        public override sealed void BuildUI(Transform p_Parent)
+        public sealed override void BuildUI(Transform p_Parent)
         {
-            XUIElements = new IXUIElement[]
+            XUIElements = new[]
             {
                 Templates.SettingsHGroup("Status",
-                    XUIDropdown.Make()
-                        .SetOptions(Enums.QueueStatus.S).SetValue(Enums.QueueStatus.ToStr(Model.Status))
-                        .OnValueChanged((_, __) => OnSettingChanged())
-                        .Bind(ref m_Status)
+                                         XUIDropdown.Make()
+                                             .SetOptions(QueueStatus.S).SetValue(QueueStatus.ToStr(Model.Status))
+                                             .OnValueChanged((_, __) => OnSettingChanged())
+                                             .Bind(ref m_Status)
                 ),
-
                 Templates.SettingsHGroup("Send chat message on fail",
-                    XUIToggle.Make()
-                        .SetValue(Model.SendChatMessageOnFail)
-                        .OnValueChanged((_) => OnSettingChanged())
-                        .Bind(ref m_SendMessageOnFail)
-                ),
+                                         XUIToggle.Make()
+                                             .SetValue(Model.SendChatMessageOnFail)
+                                             .OnValueChanged(_ => OnSettingChanged())
+                                             .Bind(ref m_SendMessageOnFail)
+                )
             };
 
             BuildUIAuto(p_Parent);
 
             if (!ModulePresence.ChatRequest)
-                CP_SDK.Chat.Service.Multiplexer?.InternalBroadcastSystemMessage("ChatIntegrations: Condition failed, ChatRequest module is missing or disabled!");
+                Service.Multiplexer?.InternalBroadcastSystemMessage(
+                    "ChatIntegrations: Condition failed, ChatRequest module is missing or disabled!");
         }
 
         ////////////////////////////////////////////////////////////////////////////
@@ -236,41 +254,49 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Conditions
 
         private void OnSettingChanged()
         {
-            Model.Status                = Enums.QueueStatus.ToEnum(m_Status.Element.GetValue());
+            Model.Status                = QueueStatus.ToEnum(m_Status.Element.GetValue());
             Model.SendChatMessageOnFail = m_SendMessageOnFail.Element.GetValue();
         }
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        public override bool Eval(ChatPlexMod_ChatIntegrations.Models.EventContext p_Context)
+        public override bool Eval(EventContext p_Context)
         {
             if (!ModulePresence.ChatRequest)
             {
-                CP_SDK.Chat.Service.Multiplexer?.InternalBroadcastSystemMessage("ChatIntegrations: Condition failed, ChatRequest module is missing or disabled!");
+                Service.Multiplexer?.InternalBroadcastSystemMessage(
+                    "ChatIntegrations: Condition failed, ChatRequest module is missing or disabled!");
                 return false;
             }
 
-            var l_ChatRequest = BeatSaberPlus_ChatRequest.ChatRequest.Instance;
+            ChatRequest l_ChatRequest = ChatRequest.Instance;
             if (l_ChatRequest == null || !l_ChatRequest.IsEnabled)
             {
-                if (Model.SendChatMessageOnFail && p_Context.ChatService != null && p_Context.Channel != null && p_Context.User != null)
-                    p_Context.ChatService.SendTextMessage(p_Context.Channel, $"! @{p_Context.User.DisplayName} chat request is not enabled");
+                if (Model.SendChatMessageOnFail && p_Context.ChatService != null && p_Context.Channel != null &&
+                    p_Context.User                                       != null)
+                    p_Context.ChatService.SendTextMessage(p_Context.Channel,
+                                                          $"! @{p_Context.User.DisplayName} chat request is not enabled");
 
                 return false;
             }
 
-            if (Model.Status == Enums.QueueStatus.E.Open && !l_ChatRequest.QueueOpen)
+            if (Model.Status == QueueStatus.E.Open && !l_ChatRequest.QueueOpen)
             {
-                if (Model.SendChatMessageOnFail && p_Context.ChatService != null && p_Context.Channel != null && p_Context.User != null)
-                    p_Context.ChatService.SendTextMessage(p_Context.Channel, $"! @{p_Context.User.DisplayName} queue is closed");
+                if (Model.SendChatMessageOnFail && p_Context.ChatService != null && p_Context.Channel != null &&
+                    p_Context.User                                       != null)
+                    p_Context.ChatService.SendTextMessage(p_Context.Channel,
+                                                          $"! @{p_Context.User.DisplayName} queue is closed");
 
                 return false;
             }
-            else if (Model.Status == Enums.QueueStatus.E.Closed && l_ChatRequest.QueueOpen)
+
+            if (Model.Status == QueueStatus.E.Closed && l_ChatRequest.QueueOpen)
             {
-                if (Model.SendChatMessageOnFail && p_Context.ChatService != null && p_Context.Channel != null && p_Context.User != null)
-                    p_Context.ChatService.SendTextMessage(p_Context.Channel, $"! @{p_Context.User.DisplayName} queue is open");
+                if (Model.SendChatMessageOnFail && p_Context.ChatService != null && p_Context.Channel != null &&
+                    p_Context.User                                       != null)
+                    p_Context.ChatService.SendTextMessage(p_Context.Channel,
+                                                          $"! @{p_Context.User.DisplayName} queue is open");
 
                 return false;
             }

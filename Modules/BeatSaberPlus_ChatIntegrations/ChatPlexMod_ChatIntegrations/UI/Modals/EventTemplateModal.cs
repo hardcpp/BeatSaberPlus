@@ -1,19 +1,20 @@
-﻿using CP_SDK;
-using CP_SDK.XUI;
-using System;
+﻿using System;
 using System.Linq;
+using ChatPlexMod_ChatIntegrations.Interfaces;
+using CP_SDK;
+using CP_SDK.UI;
+using CP_SDK.XUI;
 
 namespace ChatPlexMod_ChatIntegrations.UI.Modals
 {
     /// <summary>
     /// Event template modal
     /// </summary>
-    internal sealed class EventTemplateModal : CP_SDK.UI.IModal
+    internal sealed class EventTemplateModal : IModal
     {
-        private XUIDropdown m_Template = null;
-
-        private Action<Interfaces.IEventBase>   m_Callback = null;
-        private string                          m_Selected = null;
+        private Action<IEventBase> m_Callback;
+        private string             m_Selected;
+        private XUIDropdown        m_Template;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -27,28 +28,26 @@ namespace ChatPlexMod_ChatIntegrations.UI.Modals
                 return;
 
             Templates.ModalRectLayout(
-                XUIText.Make("Which template do you want to use?"),
-
-                XUIDropdown.Make()
-                    .SetOptions(ChatIntegrations.RegisteredTemplates.Keys.ToList())
-                    .OnValueChanged((_, p_Selected) => m_Selected = p_Selected)
-                    .Bind(ref m_Template),
-
-                XUIHLayout.Make(
-                    XUISecondaryButton.Make("Cancel", OnCancelButton).SetWidth(30f),
-                    XUIPrimaryButton.Make("Create", OnCreateButton).SetWidth(30f)
+                    XUIText.Make("Which template do you want to use?"),
+                    XUIDropdown.Make()
+                        .SetOptions(ChatIntegrations.RegisteredTemplates.Keys.ToList())
+                        .OnValueChanged((_, p_Selected) => m_Selected = p_Selected)
+                        .Bind(ref m_Template),
+                    XUIHLayout.Make(
+                            XUISecondaryButton.Make("Cancel", OnCancelButton).SetWidth(30f),
+                            XUIPrimaryButton.Make("Create", OnCreateButton).SetWidth(30f)
+                        )
+                        .SetPadding(0)
                 )
-                .SetPadding(0)
-            )
-            .SetWidth(90.0f)
-            .BuildUI(transform);
+                .SetWidth(90.0f)
+                .BuildUI(transform);
         }
+
         /// <summary>
         /// On modal close
         /// </summary>
         public override void OnClose()
         {
-
         }
 
         ////////////////////////////////////////////////////////////////////////////
@@ -58,10 +57,7 @@ namespace ChatPlexMod_ChatIntegrations.UI.Modals
         /// Init
         /// </summary>
         /// <param name="p_Callback">Callback</param>
-        public void Init(Action<Interfaces.IEventBase> p_Callback)
-        {
-            m_Callback = p_Callback;
-        }
+        public void Init(Action<IEventBase> p_Callback) => m_Callback = p_Callback;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -69,16 +65,14 @@ namespace ChatPlexMod_ChatIntegrations.UI.Modals
         /// <summary>
         /// On cancel button
         /// </summary>
-        private void OnCancelButton()
-        {
-            VController.CloseModal(this);
-        }
+        private void OnCancelButton() => VController.CloseModal(this);
+
         /// <summary>
         /// On create button
         /// </summary>
         private void OnCreateButton()
         {
-            if (!ChatIntegrations.RegisteredTemplates.TryGetValue(m_Selected, out var l_CreateFunc))
+            if (!ChatIntegrations.RegisteredTemplates.TryGetValue(m_Selected, out Func<IEventBase> l_CreateFunc))
             {
                 VController.ShowMessageModal("Template not found!");
                 return;
@@ -86,17 +80,21 @@ namespace ChatPlexMod_ChatIntegrations.UI.Modals
 
             try
             {
-                var l_NewEvent = l_CreateFunc();
+                IEventBase l_NewEvent = l_CreateFunc();
                 if (l_NewEvent != null)
                 {
                     ChatIntegrations.Instance.AddEvent(l_NewEvent);
 
                     VController.CloseModal(this);
 
-                    try { m_Callback?.Invoke(l_NewEvent); }
-                    catch (System.Exception l_Exception)
+                    try
                     {
-                        ChatPlexSDK.Logger.Error($"[ChatPlexMod_ChatIntegrations.UI][EventTemplateModal.OnCreateButton] Error:");
+                        m_Callback?.Invoke(l_NewEvent);
+                    }
+                    catch (Exception l_Exception)
+                    {
+                        ChatPlexSDK.Logger.Error(
+                            "[ChatPlexMod_ChatIntegrations.UI][EventTemplateModal.OnCreateButton] Error:");
                         ChatPlexSDK.Logger.Error(l_Exception);
                     }
                 }
@@ -106,12 +104,12 @@ namespace ChatPlexMod_ChatIntegrations.UI.Modals
                     VController.ShowMessageModal("No template selected!");
                 }
             }
-            catch (System.Exception l_Exception)
+            catch (Exception l_Exception)
             {
                 VController.CloseModal(this);
                 VController.ShowMessageModal("Unknown error!");
 
-                ChatPlexSDK.Logger.Error($"[ChatPlexMod_ChatIntegrations.UI][EventCreateModal.OnCreateButton] Error:");
+                ChatPlexSDK.Logger.Error("[ChatPlexMod_ChatIntegrations.UI][EventCreateModal.OnCreateButton] Error:");
                 ChatPlexSDK.Logger.Error(l_Exception);
             }
         }

@@ -11,18 +11,13 @@ namespace BeatSaberPlus_SongOverlay.Network
         /// <summary>
         /// On connection open
         /// </summary>
-        protected override void OnOpen()
-        {
-            OverlayServer.OnClientConnected(this);
-        }
+        protected override void OnOpen() => OverlayServer.OnClientConnected(this);
+
         /// <summary>
         /// On connection close
         /// </summary>
         /// <param name="p_Event"></param>
-        protected override void OnClose(CloseEventArgs p_Event)
-        {
-            OverlayServer.OnClientDisconnected(this);
-        }
+        protected override void OnClose(CloseEventArgs p_Event) => OverlayServer.OnClientDisconnected(this);
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -31,9 +26,6 @@ namespace BeatSaberPlus_SongOverlay.Network
         /// Send data to the client
         /// </summary>
         /// <param name="p_Data">Data to send</param>
-        internal void SendData(string p_Data)
-        {
-            Send(p_Data);
-        }
+        internal void SendData(string p_Data) => Send(p_Data);
     }
 }

@@ -1,11 +1,14 @@
-﻿namespace ChatPlexMod_ChatIntegrations.UI.Data
+﻿using ChatPlexMod_ChatIntegrations.Interfaces;
+using CP_SDK.UI.Data;
+
+namespace ChatPlexMod_ChatIntegrations.UI.Data
 {
     /// <summary>
     /// Condition list item
     /// </summary>
-    internal class ConditionListItem : CP_SDK.UI.Data.IListItem
+    internal class ConditionListItem : IListItem
     {
-        public Interfaces.IConditionBase Condition;
+        public IConditionBase Condition;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -14,7 +17,7 @@
         /// Constructor
         /// </summary>
         /// <param name="p_Condition">Action</param>
-        public ConditionListItem(Interfaces.IConditionBase p_Condition)
+        public ConditionListItem(IConditionBase p_Condition)
         {
             Condition = p_Condition;
         }
@@ -26,10 +29,13 @@
         /// On show
         /// </summary>
         public override void OnShow() => Refresh();
+
         /// <summary>
         /// On hide
         /// </summary>
-        public override void OnHide() { }
+        public override void OnHide()
+        {
+        }
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -39,10 +45,12 @@
         /// </summary>
         public void Refresh()
         {
-            if (Cell == null || !(Cell is CP_SDK.UI.Data.TextListCell l_TextListCell))
+            if (Cell == null || !(Cell is TextListCell l_TextListCell))
                 return;
 
-            var l_Text = "<align=\"left\">" + (Condition.IsEnabled ? "<color=yellow>" + Condition.GetTypeName().Replace("_", "::</color><b>") : "<alpha=#70>" + Condition.GetTypeName().Replace("_", "::"));
+            string l_Text = "<align=\"left\">" + (Condition.IsEnabled
+                ? "<color=yellow>" + Condition.GetTypeName().Replace("_", "::</color><b>")
+                : "<alpha=#70>"    + Condition.GetTypeName().Replace("_", "::"));
             l_TextListCell.Text.SetText(l_Text);
         }
     }

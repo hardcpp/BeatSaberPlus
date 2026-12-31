@@ -15,16 +15,16 @@
          into the unified dist\ folder instead of duplicating that logic. -->
     <Target Name="BSP_UnifiedZip" AfterTargets="BSMT_ZipRelease"
             Condition="'$(Configuration)' == 'Release' AND '$(DisableZipRelease)' != 'True' AND '$(ArtifactName)' != ''">
-        <Message Text="Target: BSP_UnifiedZip | Moving '$(OutDir)zip\$(ArtifactName).zip' to '$(UnifiedZipDirectory)$(ArtifactName).zip'" Importance="high" />
+        <Message Text="Target: BSP_UnifiedZip | Moving '$(OutDir)zip\$(ArtifactName).zip' to '$(UnifiedZipDirectory)$(ArtifactName).zip'" Importance="high"/>
         <!-- The '-' boundary matters: 'BeatSaberPlus_Chat*' would also match
              the ChatEmoteRain/ChatIntegrations/ChatRequest zips sharing dist\. -->
         <ItemGroup>
-            <OldUnifiedZips Include="$(UnifiedZipDirectory)$(AssemblyName)-*.zip" />
-            <OldUnifiedZips Include="$(UnifiedZipDirectory)$(AssemblyName).zip" />
+            <OldUnifiedZips Include="$(UnifiedZipDirectory)$(AssemblyName)-*.zip"/>
+            <OldUnifiedZips Include="$(UnifiedZipDirectory)$(AssemblyName).zip"/>
         </ItemGroup>
-        <Delete Files="@(OldUnifiedZips)" TreatErrorsAsWarnings="true" ContinueOnError="true" />
-        <Move SourceFiles="$(OutDir)zip\$(ArtifactName).zip" DestinationFiles="$(UnifiedZipDirectory)$(ArtifactName).zip" />
-        <RemoveDir Directories="$(OutDir)zip" Condition="Exists('$(OutDir)zip')" ContinueOnError="true" />
+        <Delete Files="@(OldUnifiedZips)" TreatErrorsAsWarnings="true" ContinueOnError="true"/>
+        <Move SourceFiles="$(OutDir)zip\$(ArtifactName).zip" DestinationFiles="$(UnifiedZipDirectory)$(ArtifactName).zip"/>
+        <RemoveDir Directories="$(OutDir)zip" Condition="Exists('$(OutDir)zip')" ContinueOnError="true"/>
     </Target>
 
 </Project>

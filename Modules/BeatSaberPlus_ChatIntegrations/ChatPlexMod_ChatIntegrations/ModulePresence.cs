@@ -1,4 +1,5 @@
 ﻿using System.Linq;
+using CP_SDK;
 
 namespace ChatPlexMod_ChatIntegrations
 {
@@ -10,18 +11,26 @@ namespace ChatPlexMod_ChatIntegrations
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        public static bool Chat { get {
-            if (!m_Chat.HasValue)
-                m_Chat = CP_SDK.ChatPlexSDK.GetModules().Any(x => x.Name == "Chat");
+        public static bool Chat
+        {
+            get
+            {
+                if (!m_Chat.HasValue)
+                    m_Chat = ChatPlexSDK.GetModules().Any(x => x.Name == "Chat");
 
-            return m_Chat.Value;
-        } }
+                return m_Chat.Value;
+            }
+        }
 
-        public static bool ChatEmoteRain { get {
-            if (!m_ChatEmoteRain.HasValue)
-                m_ChatEmoteRain = CP_SDK.ChatPlexSDK.GetModules().Any(x => x.Name == "Chat Emote Rain");
+        public static bool ChatEmoteRain
+        {
+            get
+            {
+                if (!m_ChatEmoteRain.HasValue)
+                    m_ChatEmoteRain = ChatPlexSDK.GetModules().Any(x => x.Name == "Chat Emote Rain");
 
-            return m_ChatEmoteRain.Value;
-        } }
+                return m_ChatEmoteRain.Value;
+            }
+        }
     }
 }

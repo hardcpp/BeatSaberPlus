@@ -15,6 +15,7 @@ namespace ChatPlexMod_ChatIntegrations.Models.Actions
     {
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public uint EmoteKindCount = 20;
+
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public uint CountPerEmote = 20;
     }

@@ -1,8 +1,10 @@
-﻿using ChatPlexMod_ChatIntegrations.Interfaces;
-using CP_SDK.XUI;
-using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
+using ChatPlexMod_ChatIntegrations.Conditions;
+using ChatPlexMod_ChatIntegrations.Interfaces;
+using ChatPlexMod_ChatIntegrations.Models;
+using CP_SDK.XUI;
+using TMPro;
 using UnityEngine;
 
 namespace ChatPlexMod_ChatIntegrations.Events
@@ -25,13 +27,13 @@ namespace ChatPlexMod_ChatIntegrations.Events
         public ChatBits()
         {
             /// Build provided values list
-            ProvidedValues = new List<(EValueType, string)>()
+            ProvidedValues = new List<(EValueType, string)>
             {
                 (EValueType.Integer, "Bits"),
-                (EValueType.String,  "UserName")
+                (EValueType.String, "UserName")
             }.AsReadOnly();
 
-            RegisterCustomCondition("Bits_Amount", () => new Conditions.Bits_Amount(), true);
+            RegisterCustomCondition("Bits_Amount", () => new Bits_Amount(), true);
 
             /// Build possible list
             AvailableConditions = new List<string>()
@@ -53,13 +55,13 @@ namespace ChatPlexMod_ChatIntegrations.Events
         /// Build editing UI
         /// </summary>
         /// <param name="p_Parent">Parent transform</param>
-        public override sealed void BuildUI(Transform p_Parent)
+        public sealed override void BuildUI(Transform p_Parent)
         {
             XUIElements = new IXUIElement[]
             {
                 XUIVLayout.Make(
                     XUIText.Make("This event will be triggered whenever someone spend bits your channel!")
-                        .SetAlign(TMPro.TextAlignmentOptions.Midline)
+                        .SetAlign(TextAlignmentOptions.Midline)
                 ).SetBackground(true)
             };
 
@@ -73,22 +75,24 @@ namespace ChatPlexMod_ChatIntegrations.Events
         /// Handle
         /// </summary>
         /// <param name="p_Context">Event context</param>
-        protected override sealed bool CanBeExecuted(Models.EventContext p_Context)
+        protected sealed override bool CanBeExecuted(EventContext p_Context)
         {
             /// Ensure that we have all data
-            if (p_Context.Type != ETriggerType.ChatBits || p_Context.ChatService == null || p_Context.Channel == null || p_Context.User == null || p_Context.BitsEvent == null)
+            if (p_Context.Type != ETriggerType.ChatBits || p_Context.ChatService == null || p_Context.Channel == null ||
+                p_Context.User == null                  || p_Context.BitsEvent   == null)
                 return false;
 
             return true;
         }
+
         /// <summary>
         /// Build provided value dictionary
         /// </summary>
         /// <param name="p_Context">Event context</param>
-        protected override sealed void BuildProvidedValues(Models.EventContext p_Context)
+        protected sealed override void BuildProvidedValues(EventContext p_Context)
         {
-            p_Context.AddValue(EValueType.Integer, "Bits",      (Int64?)p_Context.BitsEvent.Value);
-            p_Context.AddValue(EValueType.String,  "UserName",  p_Context.User.DisplayName);
+            p_Context.AddValue(EValueType.Integer, "Bits",     (long?)p_Context.BitsEvent.Value);
+            p_Context.AddValue(EValueType.String,  "UserName", p_Context.User.DisplayName);
         }
     }
 }

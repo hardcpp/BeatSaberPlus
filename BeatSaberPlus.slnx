@@ -1,12 +1,12 @@
 ﻿<Solution>
-  <Project Path="ChatPlexSDK-BS/ChatPlexSDK_BS.csproj" />
-  <Project Path="Modules/BeatSaberPlus_Chat/BeatSaberPlus_Chat.csproj" />
-  <Project Path="Modules/BeatSaberPlus_ChatEmoteRain/BeatSaberPlus_ChatEmoteRain.csproj" />
-  <Project Path="Modules/BeatSaberPlus_ChatIntegrations/BeatSaberPlus_ChatIntegrations.csproj" />
-  <Project Path="Modules/BeatSaberPlus_ChatRequest/BeatSaberPlus_ChatRequest.csproj" />
-  <Project Path="Modules/BeatSaberPlus_GameTweaker/BeatSaberPlus_GameTweaker.csproj" />
-  <Project Path="Modules/BeatSaberPlus_MenuMusic/BeatSaberPlus_MenuMusic.csproj" />
-  <Project Path="Modules/BeatSaberPlus_NoteTweaker/BeatSaberPlus_NoteTweaker.csproj" />
-  <Project Path="Modules/BeatSaberPlus_SongChartVisualizer/BeatSaberPlus_SongChartVisualizer.csproj" />
-  <Project Path="Modules/BeatSaberPlus_SongOverlay/BeatSaberPlus_SongOverlay.csproj" />
+    <Project Path="ChatPlexSDK-BS/ChatPlexSDK_BS.csproj"/>
+    <Project Path="Modules/BeatSaberPlus_Chat/BeatSaberPlus_Chat.csproj"/>
+    <Project Path="Modules/BeatSaberPlus_ChatEmoteRain/BeatSaberPlus_ChatEmoteRain.csproj"/>
+    <Project Path="Modules/BeatSaberPlus_ChatIntegrations/BeatSaberPlus_ChatIntegrations.csproj"/>
+    <Project Path="Modules/BeatSaberPlus_ChatRequest/BeatSaberPlus_ChatRequest.csproj"/>
+    <Project Path="Modules/BeatSaberPlus_GameTweaker/BeatSaberPlus_GameTweaker.csproj"/>
+    <Project Path="Modules/BeatSaberPlus_MenuMusic/BeatSaberPlus_MenuMusic.csproj"/>
+    <Project Path="Modules/BeatSaberPlus_NoteTweaker/BeatSaberPlus_NoteTweaker.csproj"/>
+    <Project Path="Modules/BeatSaberPlus_SongChartVisualizer/BeatSaberPlus_SongChartVisualizer.csproj"/>
+    <Project Path="Modules/BeatSaberPlus_SongOverlay/BeatSaberPlus_SongOverlay.csproj"/>
 </Solution>

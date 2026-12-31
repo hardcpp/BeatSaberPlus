@@ -14,6 +14,6 @@ namespace ChatPlexMod_ChatIntegrations.Models.Actions
     public class Event_Toggle : Action
     {
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
-        public int ChangeType = 0;
+        public int ChangeType;
     }
 }

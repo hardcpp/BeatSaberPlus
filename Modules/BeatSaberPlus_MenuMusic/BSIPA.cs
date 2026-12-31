@@ -1,6 +1,9 @@
-﻿using HarmonyLib;
-using IPA;
+﻿using System;
 using System.Reflection;
+using CP_SDK.Logging;
+using HarmonyLib;
+using IPA;
+using IPA.Logging;
 
 namespace BeatSaberPlus_MenuMusic
 {
@@ -21,19 +24,20 @@ namespace BeatSaberPlus_MenuMusic
         ////////////////////////////////////////////////////////////////////////////
 
         /// <summary>
-        /// Called when the plugin is first loaded by IPA (either when the game starts or when the plugin is enabled if it starts disabled).
+        /// Called when the plugin is first loaded by IPA (either when the game starts or when the plugin is enabled if it starts
+        /// disabled).
         /// </summary>
         /// <param name="p_Logger">Logger instance</param>
         [Init]
-        public BSIPA(IPA.Logging.Logger p_Logger)
+        public BSIPA(Logger p_Logger)
         {
             /// Setup logger
-            ChatPlexMod_MenuMusic.Logger.Instance = new CP_SDK.Logging.IPALogger(p_Logger);
+            ChatPlexMod_MenuMusic.Logger.Instance = new IPALogger(p_Logger);
         }
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
-        
+
         [OnStart]
         public void OnApplicationStart()
         {
@@ -45,20 +49,21 @@ namespace BeatSaberPlus_MenuMusic
                 m_Harmony = new Harmony(HarmonyID);
                 m_Harmony.PatchAll(Assembly.GetExecutingAssembly());
             }
-            catch (System.Exception exception)
+            catch (Exception exception)
             {
                 ChatPlexMod_MenuMusic.Logger.Instance.Error("[Plugin.OnEnabled] Error:");
                 ChatPlexMod_MenuMusic.Logger.Instance.Error(exception);
             }
         }
+
         [OnExit]
-        public void OnApplicationQuit() 
+        public void OnApplicationQuit()
         {
             try
             {
                 m_Harmony.UnpatchSelf();
             }
-            catch (System.Exception exception)
+            catch (Exception exception)
             {
                 ChatPlexMod_MenuMusic.Logger.Instance.Error("[Plugin.OnApplicationQuit] Error:");
                 ChatPlexMod_MenuMusic.Logger.Instance.Error(exception);

@@ -1,23 +1,25 @@
-﻿using Newtonsoft.Json;
+﻿using ChatPlexMod_MenuMusic.Data;
+using CP_SDK;
+using CP_SDK.Config;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
-using UnityEngine;
 
 namespace ChatPlexMod_MenuMusic
 {
-    internal class MMConfig : CP_SDK.Config.JsonConfig<MMConfig>
+    internal class MMConfig : JsonConfig<MMConfig>
     {
-        [JsonProperty] internal bool Enabled = false;
+        [JsonProperty] internal bool Enabled;
 
-        [JsonProperty, JsonConverter(typeof(StringEnumConverter))]
-        internal Data.MusicProviderType.E MusicProvider = Data.MusicProviderType.E.GameMusic;
+        [JsonProperty] [JsonConverter(typeof(StringEnumConverter))]
+        internal MusicProviderType.E MusicProvider = MusicProviderType.E.GameMusic;
 
         [JsonProperty] internal bool ShowPlayer = true;
 
-        [JsonProperty] internal bool StartSongFromBeginning = false;
-        [JsonProperty] internal bool StartANewMusicOnSceneChange = true;
-        [JsonProperty] internal bool LoopCurrentMusic = false;
-        [JsonProperty] internal bool UseOnlyCustomMenuSongsFolder = false;
-        [JsonProperty] internal float PlaybackVolume = 0.5f;
+        [JsonProperty] internal bool   StartSongFromBeginning;
+        [JsonProperty] internal bool   StartANewMusicOnSceneChange = true;
+        [JsonProperty] internal bool   LoopCurrentMusic;
+        [JsonProperty] internal bool   UseOnlyCustomMenuSongsFolder;
+        [JsonProperty] internal float  PlaybackVolume      = 0.5f;
         [JsonProperty] internal string LastPlayingSongPath = "";
 
         ////////////////////////////////////////////////////////////////////////////
@@ -28,7 +30,7 @@ namespace ChatPlexMod_MenuMusic
         /// </summary>
         /// <returns></returns>
         public override string GetRelativePath()
-            => $"{CP_SDK.ChatPlexSDK.ProductName}Plus/MenuMusic/Config";
+            => $"{ChatPlexSDK.ProductName}Plus/MenuMusic/Config";
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -39,7 +41,6 @@ namespace ChatPlexMod_MenuMusic
         /// <param name="p_OnCreation">On creation</param>
         protected override void OnInit(bool p_OnCreation)
         {
-
         }
     }
 }

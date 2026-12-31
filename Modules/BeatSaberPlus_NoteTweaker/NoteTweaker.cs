@@ -1,6 +1,12 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using BeatSaberPlus_NoteTweaker.Patches;
+using BeatSaberPlus_NoteTweaker.UI;
+using CP_SDK_BS.Game;
+using CP_SDK;
+using CP_SDK.UI;
 using UnityEngine;
 
 namespace BeatSaberPlus_NoteTweaker
@@ -8,7 +14,7 @@ namespace BeatSaberPlus_NoteTweaker
     /// <summary>
     /// NoteTweaker Module
     /// </summary>
-    public class NoteTweaker : CP_SDK.ModuleBase<NoteTweaker>
+    public class NoteTweaker : ModuleBase<NoteTweaker>
     {
         internal const string IMPORT_FOLDER = "UserData/BeatSaberPlus/NoteTweaker/Import/";
         internal const string EXPORT_FOLDER = "UserData/BeatSaberPlus/NoteTweaker/Export/";
@@ -16,22 +22,32 @@ namespace BeatSaberPlus_NoteTweaker
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        public override CP_SDK.EIModuleBaseType             Type                => CP_SDK.EIModuleBaseType.Integrated;
-        public override string                              Name                => "Note Tweaker";
-        public override string                              Description         => "Customize base notes!";
-        public override string                              DocumentationURL    => "https://github.com/hardcpp/BeatSaberPlus/wiki#note-tweaker";
-        public override bool                                UseChatFeatures     => false;
-        public override bool                                IsEnabled           { get => NTConfig.Instance.Enabled; set { NTConfig.Instance.Enabled = value; NTConfig.Instance.Save(); } }
-        public override CP_SDK.EIModuleBaseActivationType   ActivationType      => CP_SDK.EIModuleBaseActivationType.OnMenuSceneLoaded;
+        public override EIModuleBaseType Type => EIModuleBaseType.Integrated;
+        public override string Name => "Note Tweaker";
+        public override string Description => "Customize base notes!";
+        public override string DocumentationURL => "https://github.com/hardcpp/BeatSaberPlus/wiki#note-tweaker";
+        public override bool UseChatFeatures => false;
+
+        public override bool IsEnabled
+        {
+            get => NTConfig.Instance.Enabled;
+            set
+            {
+                NTConfig.Instance.Enabled = value;
+                NTConfig.Instance.Save();
+            }
+        }
+
+        public override EIModuleBaseActivationType ActivationType => EIModuleBaseActivationType.OnMenuSceneLoaded;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        private UI.SettingsLeftView     m_SettingsLeftView  = null;
-        private UI.SettingsMainView     m_SettingsMainView  = null;
-        private UI.SettingsRightView    m_SettingsRightView = null;
+        private SettingsLeftView  m_SettingsLeftView;
+        private SettingsMainView  m_SettingsMainView;
+        private SettingsRightView m_SettingsRightView;
 
-        private int? m_BackupProfileIndex = null;
+        private int? m_BackupProfileIndex;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -41,10 +57,10 @@ namespace BeatSaberPlus_NoteTweaker
         /// </summary>
         protected override void OnEnable()
         {
-            CP_SDK_BS.Game.Logic.OnSceneChange += OnSceneChange;
+            Logic.OnSceneChange += OnSceneChange;
 
             /// Trigger a Set config
-            OnSceneChange(CP_SDK_BS.Game.Logic.ESceneType.Menu);
+            OnSceneChange(Logic.ESceneType.Menu);
 
             try
             {
@@ -53,33 +69,33 @@ namespace BeatSaberPlus_NoteTweaker
                 if (!Directory.Exists(EXPORT_FOLDER))
                     Directory.CreateDirectory(EXPORT_FOLDER);
             }
-            catch (System.Exception)
+            catch (Exception)
             {
-
             }
         }
+
         /// <summary>
         /// Disable the Module
         /// </summary>
         protected override void OnDisable()
         {
-            CP_SDK_BS.Game.Logic.OnSceneChange -= OnSceneChange;
+            Logic.OnSceneChange -= OnSceneChange;
 
-            CP_SDK.UI.UISystem.DestroyUI(ref m_SettingsLeftView);
-            CP_SDK.UI.UISystem.DestroyUI(ref m_SettingsMainView);
-            CP_SDK.UI.UISystem.DestroyUI(ref m_SettingsRightView);
+            UISystem.DestroyUI(ref m_SettingsLeftView);
+            UISystem.DestroyUI(ref m_SettingsMainView);
+            UISystem.DestroyUI(ref m_SettingsRightView);
 
             /// Restore config
-            Patches.PBombNoteController.SetFromConfig(true);
-            Patches.PBombNoteController.SetTemp(false, 1f);
-            Patches.PBurstSliderGameNoteController.SetFromConfig(true);
-            Patches.PBurstSliderGameNoteController.SetTemp(false, 1f);
-            Patches.PColorNoteVisuals.SetFromConfig(true);
-            Patches.PColorNoteVisuals.SetBlockColorOverride(false, Color.black, Color.black);
-            Patches.PGameNoteController.SetFromConfig(true);
-            Patches.PGameNoteController.SetTemp(false, 1f);
-            Patches.PSliderController.SetFromConfig(true);
-            Patches.PSliderHapticFeedbackInteractionEffect.SetFromConfig(true);
+            PBombNoteController.SetFromConfig(true);
+            PBombNoteController.SetTemp(false, 1f);
+            PBurstSliderGameNoteController.SetFromConfig(true);
+            PBurstSliderGameNoteController.SetTemp(false, 1f);
+            PColorNoteVisuals.SetFromConfig(true);
+            PColorNoteVisuals.SetBlockColorOverride(false, Color.black, Color.black);
+            PGameNoteController.SetFromConfig(true);
+            PGameNoteController.SetTemp(false, 1f);
+            PSliderController.SetFromConfig(true);
+            PSliderHapticFeedbackInteractionEffect.SetFromConfig(true);
         }
 
         ////////////////////////////////////////////////////////////////////////////
@@ -88,11 +104,12 @@ namespace BeatSaberPlus_NoteTweaker
         /// <summary>
         /// Get Module settings UI
         /// </summary>
-        protected override (CP_SDK.UI.IViewController, CP_SDK.UI.IViewController, CP_SDK.UI.IViewController) GetSettingsViewControllersImplementation()
+        protected override (IViewController, IViewController, IViewController)
+            GetSettingsViewControllersImplementation()
         {
-            if (m_SettingsLeftView == null)     m_SettingsLeftView  = CP_SDK.UI.UISystem.CreateViewController<UI.SettingsLeftView>();
-            if (m_SettingsMainView == null)     m_SettingsMainView  = CP_SDK.UI.UISystem.CreateViewController<UI.SettingsMainView>();
-            if (m_SettingsRightView == null)    m_SettingsRightView = CP_SDK.UI.UISystem.CreateViewController<UI.SettingsRightView>();
+            if (m_SettingsLeftView  == null) m_SettingsLeftView  = UISystem.CreateViewController<SettingsLeftView>();
+            if (m_SettingsMainView  == null) m_SettingsMainView  = UISystem.CreateViewController<SettingsMainView>();
+            if (m_SettingsRightView == null) m_SettingsRightView = UISystem.CreateViewController<SettingsRightView>();
 
             /// Change main view
             return (m_SettingsMainView, m_SettingsLeftView, m_SettingsRightView);
@@ -107,6 +124,7 @@ namespace BeatSaberPlus_NoteTweaker
         /// <returns></returns>
         public List<string> GetAvailableProfiles()
             => NTConfig.Instance.Profiles.Select(x => x.Name).ToList();
+
         /// <summary>
         /// Switch to profile
         /// </summary>
@@ -121,12 +139,12 @@ namespace BeatSaberPlus_NoteTweaker
 
             NTConfig.Instance.ActiveProfile = Mathf.Clamp(p_Index, 0, NTConfig.Instance.Profiles.Count);
 
-            Patches.PBombNoteController.SetFromConfig(true);
-            Patches.PBurstSliderGameNoteController.SetFromConfig(true);
-            Patches.PColorNoteVisuals.SetFromConfig(true);
-            Patches.PGameNoteController.SetFromConfig(true);
-            Patches.PSliderController.SetFromConfig(true);
-            Patches.PSliderHapticFeedbackInteractionEffect.SetFromConfig(true);
+            PBombNoteController.SetFromConfig(true);
+            PBurstSliderGameNoteController.SetFromConfig(true);
+            PColorNoteVisuals.SetFromConfig(true);
+            PGameNoteController.SetFromConfig(true);
+            PSliderController.SetFromConfig(true);
+            PSliderHapticFeedbackInteractionEffect.SetFromConfig(true);
 
             if (!p_Temporary)
                 NTConfig.Instance.Save();
@@ -139,21 +157,22 @@ namespace BeatSaberPlus_NoteTweaker
         /// When the active scene change
         /// </summary>
         /// <param name="p_Scene">New active scene</param>
-        private void OnSceneChange(CP_SDK_BS.Game.Logic.ESceneType p_Scene)
+        private void OnSceneChange(Logic.ESceneType p_Scene)
         {
-            if (p_Scene == CP_SDK_BS.Game.Logic.ESceneType.Playing && m_BackupProfileIndex.HasValue)
-                NTConfig.Instance.ActiveProfile = Mathf.Clamp(m_BackupProfileIndex.Value, 0, NTConfig.Instance.Profiles.Count);
+            if (p_Scene == Logic.ESceneType.Playing && m_BackupProfileIndex.HasValue)
+                NTConfig.Instance.ActiveProfile =
+                    Mathf.Clamp(m_BackupProfileIndex.Value, 0, NTConfig.Instance.Profiles.Count);
 
-            Patches.PBombNoteController.SetFromConfig(true);
-            Patches.PBombNoteController.SetTemp(false, 1f);
-            Patches.PBurstSliderGameNoteController.SetFromConfig(true);
-            Patches.PBurstSliderGameNoteController.SetTemp(false, 1f);
-            Patches.PColorNoteVisuals.SetFromConfig(true);
-            Patches.PColorNoteVisuals.SetBlockColorOverride(false, Color.black, Color.black);
-            Patches.PGameNoteController.SetFromConfig(true);
-            Patches.PGameNoteController.SetTemp(false, 1f);
-            Patches.PSliderController.SetFromConfig(true);
-            Patches.PSliderHapticFeedbackInteractionEffect.SetFromConfig(true);
+            PBombNoteController.SetFromConfig(true);
+            PBombNoteController.SetTemp(false, 1f);
+            PBurstSliderGameNoteController.SetFromConfig(true);
+            PBurstSliderGameNoteController.SetTemp(false, 1f);
+            PColorNoteVisuals.SetFromConfig(true);
+            PColorNoteVisuals.SetBlockColorOverride(false, Color.black, Color.black);
+            PGameNoteController.SetFromConfig(true);
+            PGameNoteController.SetTemp(false, 1f);
+            PSliderController.SetFromConfig(true);
+            PSliderHapticFeedbackInteractionEffect.SetFromConfig(true);
         }
     }
 }

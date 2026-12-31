@@ -1,4 +1,6 @@
-﻿namespace ChatPlexMod_ChatEmoteRain
+﻿using CP_SDK.Logging;
+
+namespace ChatPlexMod_ChatEmoteRain
 {
     /// <summary>
     /// Logger instance holder
@@ -8,6 +10,6 @@
         /// <summary>
         /// Logger instance
         /// </summary>
-        internal static CP_SDK.Logging.ILogger Instance;
+        internal static ILogger Instance;
     }
 }

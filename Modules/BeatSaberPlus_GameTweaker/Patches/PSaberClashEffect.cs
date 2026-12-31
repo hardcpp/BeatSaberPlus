@@ -7,17 +7,18 @@ namespace BeatSaberPlus_GameTweaker.Patches
     /// SaberClashEffect remover
     /// </summary>
     [HarmonyPatch(typeof(SaberClashEffect))]
-    [HarmonyPatch(nameof(SaberClashEffect.Start))]
+    [HarmonyPatch(nameof(Start))]
     public class PSaberClashEffect : SaberClashEffect
     {
         /// <summary>
         /// SparkleParticleSystem instance
         /// </summary>
-        private static ParticleSystem m_SparkleParticleSystem   = null;
+        private static ParticleSystem m_SparkleParticleSystem;
+
         /// <summary>
         /// GlowParticleSystem instance
         /// </summary>
-        private static ParticleSystem m_GlowParticleSystem      = null;
+        private static ParticleSystem m_GlowParticleSystem;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -27,7 +28,9 @@ namespace BeatSaberPlus_GameTweaker.Patches
         /// </summary>
         /// <param name="____sparkleParticleSystem">SparkleParticleSystem instance</param>
         /// <param name="____glowParticleSystem">GlowParticleSystem instance</param>
-        internal static void Postfix(ref ParticleSystem ____sparkleParticleSystem, ref ParticleSystem ____glowParticleSystem)
+        internal static void Postfix(
+            ref ParticleSystem ____sparkleParticleSystem,
+            ref ParticleSystem ____glowParticleSystem)
         {
             /// Cache effect instance
             m_SparkleParticleSystem = ____sparkleParticleSystem;
@@ -52,12 +55,12 @@ namespace BeatSaberPlus_GameTweaker.Patches
             if (p_Enabled)
             {
                 if (m_SparkleParticleSystem != null) m_SparkleParticleSystem?.Pause();
-                if (m_GlowParticleSystem != null)    m_GlowParticleSystem?.Pause();
+                if (m_GlowParticleSystem    != null) m_GlowParticleSystem?.Pause();
             }
             else
             {
                 if (m_SparkleParticleSystem != null) m_SparkleParticleSystem?.Play();
-                if (m_GlowParticleSystem != null)    m_GlowParticleSystem?.Play();
+                if (m_GlowParticleSystem    != null) m_GlowParticleSystem?.Play();
             }
         }
     }

@@ -12,7 +12,7 @@ namespace BeatSaberPlus_GameTweaker.Patches
         /// <summary>
         /// ObstacleSaberSparkleEffect instances
         /// </summary>
-        private static ObstacleSaberSparkleEffect[] m_ObstacleSaberSparkleEffects = null;
+        private static ObstacleSaberSparkleEffect[] m_ObstacleSaberSparkleEffects;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -44,7 +44,7 @@ namespace BeatSaberPlus_GameTweaker.Patches
             if (m_ObstacleSaberSparkleEffects == null || m_ObstacleSaberSparkleEffects.Length == 0)
                 return;
 
-            foreach (var l_Current in m_ObstacleSaberSparkleEffects)
+            foreach (ObstacleSaberSparkleEffect l_Current in m_ObstacleSaberSparkleEffects)
             {
                 if (!l_Current || !l_Current.gameObject)
                     continue;
