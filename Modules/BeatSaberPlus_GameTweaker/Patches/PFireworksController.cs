@@ -6,7 +6,7 @@ namespace BeatSaberPlus_GameTweaker.Patches
     /// FireworksController disabler
     /// </summary>
     [HarmonyPatch(typeof(FireworksController))]
-    [HarmonyPatch(nameof(FireworksController.OnEnable))]
+    [HarmonyPatch(nameof(OnEnable))]
     public class PFireworksController : FireworksController
     {
         /// <summary>
@@ -17,7 +17,7 @@ namespace BeatSaberPlus_GameTweaker.Patches
             if (!GTConfig.Instance.Enabled || !GTConfig.Instance.MainMenu.DisableFireworks)
                 return true; ///< Continue to original function
 
-            return false;   ///< Skip original function
+            return false; ///< Skip original function
         }
     }
 }

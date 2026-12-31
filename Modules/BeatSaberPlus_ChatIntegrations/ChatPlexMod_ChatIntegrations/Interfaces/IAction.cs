@@ -1,6 +1,8 @@
-﻿using CP_SDK.XUI;
+﻿using System;
+using CP_SDK.XUI;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
+using Action = ChatPlexMod_ChatIntegrations.Models.Action;
 
 namespace ChatPlexMod_ChatIntegrations.Interfaces
 {
@@ -9,11 +11,16 @@ namespace ChatPlexMod_ChatIntegrations.Interfaces
     /// </summary>
     public abstract class IAction<t_Action, t_Model> : IActionBase
         where t_Action : IAction<t_Action, t_Model>, new()
-        where t_Model  : Models.Action, new()
+        where t_Model : Action, new()
     {
-        public override bool    IsEnabled               { get => Model.Enabled; set { Model.Enabled = value; } }
-        public virtual  string  UIPlaceHolder           => "<alpha=#AA><i>No available settings...</i>";
-        public virtual  bool    UIPlaceHolderTestButton => false;
+        public override bool IsEnabled
+        {
+            get => Model.Enabled;
+            set => Model.Enabled = value;
+        }
+
+        public virtual string UIPlaceHolder           => "<alpha=#AA><i>No available settings...</i>";
+        public virtual bool   UIPlaceHolderTestButton => false;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -28,6 +35,7 @@ namespace ChatPlexMod_ChatIntegrations.Interfaces
         /// </summary>
         /// <returns></returns>
         public override string GetTypeName() => typeof(t_Action).Name;
+
         /// <summary>
         /// Serialize
         /// </summary>
@@ -37,6 +45,7 @@ namespace ChatPlexMod_ChatIntegrations.Interfaces
             Model.Type = GetTypeName();
             return JObject.FromObject(Model);
         }
+
         /// <summary>
         /// Unserialize
         /// </summary>
@@ -46,7 +55,7 @@ namespace ChatPlexMod_ChatIntegrations.Interfaces
             if (!p_Serialized.ContainsKey("Type"))
                 return false;
 
-            var l_Type = p_Serialized["Type"].Value<string>();
+            string l_Type = p_Serialized["Type"].Value<string>();
             if (l_Type != GetTypeName())
                 return false;
 
@@ -57,9 +66,10 @@ namespace ChatPlexMod_ChatIntegrations.Interfaces
 
                 return true;
             }
-            catch (System.Exception l_Exception)
+            catch (Exception l_Exception)
             {
-                Logger.Instance.Error($"[ChatPlexMod_ChatIntegrations.Interfaces][IAction<{typeof(t_Action).Name}, {typeof(t_Model).Name}.Unserialize] Error:");
+                Logger.Instance.Error(
+                    $"[ChatPlexMod_ChatIntegrations.Interfaces][IAction<{typeof(t_Action).Name}, {typeof(t_Model).Name}.Unserialize] Error:");
                 Logger.Instance.Error(l_Exception);
             }
 
@@ -88,9 +98,12 @@ namespace ChatPlexMod_ChatIntegrations.Interfaces
 
             BuildUIAuto(p_Parent);
         }
+
         /// <summary>
         /// On UI placeholder test button pressed
         /// </summary>
-        protected virtual void OnUIPlaceholderTestButton() { }
+        protected virtual void OnUIPlaceholderTestButton()
+        {
+        }
     }
 }

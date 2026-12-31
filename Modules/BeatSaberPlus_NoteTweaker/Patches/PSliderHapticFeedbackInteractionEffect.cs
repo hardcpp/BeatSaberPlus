@@ -9,7 +9,7 @@ namespace BeatSaberPlus_NoteTweaker.Patches
     [HarmonyPatch("StartEffect")]
     public class PSliderHapticFeedbackInteractionEffect : SliderHapticFeedbackInteractionEffect
     {
-        private static bool m_Enabled = false;
+        private static bool m_Enabled;
         private static bool m_Haptic = true;
 
         ////////////////////////////////////////////////////////////////////////////
@@ -37,8 +37,8 @@ namespace BeatSaberPlus_NoteTweaker.Patches
         /// <param name="p_OnSceneSwitch">Reset on scene switch</param>
         internal static void SetFromConfig(bool p_OnSceneSwitch)
         {
-            m_Enabled   = NTConfig.Instance.Enabled;
-            m_Haptic    = NTConfig.Instance.GetActiveProfile().ArcsHaptics;
+            m_Enabled = NTConfig.Instance.Enabled;
+            m_Haptic  = NTConfig.Instance.GetActiveProfile().ArcsHaptics;
         }
     }
 }

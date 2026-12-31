@@ -3,6 +3,10 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using CP_SDK;
+using CP_SDK.UI;
+using CP_SDK.Unity;
+using Random = UnityEngine.Random;
 
 namespace ChatPlexMod_MenuMusic.Data
 {
@@ -11,17 +15,17 @@ namespace ChatPlexMod_MenuMusic.Data
     /// </summary>
     public class CustomMusicProvider : IMusicProvider
     {
-        private List<Music> m_Musics    = new List<Music>();
-        private bool        m_IsLoading = false;
+        private readonly List<Music> m_Musics = new List<Music>();
+        private          bool        m_IsLoading;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        public override MusicProviderType.E Type                => MusicProviderType.E.CustomMusic;
-        public override bool                IsReady             => !m_IsLoading;
-        public override bool                SupportPlayIt       => false;
-        public override bool                SupportAddToQueue   => false;
-        public override List<Music>         Musics              => m_Musics;
+        public override MusicProviderType.E Type              => MusicProviderType.E.CustomMusic;
+        public override bool                IsReady           => !m_IsLoading;
+        public override bool                SupportPlayIt     => false;
+        public override bool                SupportAddToQueue => false;
+        public override List<Music>         Musics            => m_Musics;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -32,7 +36,7 @@ namespace ChatPlexMod_MenuMusic.Data
         public CustomMusicProvider()
         {
             m_IsLoading = true;
-            CP_SDK.Unity.MTCoroutineStarter.Start(Coroutine_Load());
+            MTCoroutineStarter.Start(Coroutine_Load());
         }
 
         ////////////////////////////////////////////////////////////////////////////
@@ -43,30 +47,30 @@ namespace ChatPlexMod_MenuMusic.Data
         /// </summary>
         /// <param name="music">Target music</param>
         /// <param name="viewController">Source view controller</param>
-        public override void StartGameSpecificGamePlay(Music music, CP_SDK.UI.IViewController viewController)
+        public override void StartGameSpecificGamePlay(Music music, IViewController viewController)
         {
-
         }
+
         /// <summary>
         /// Per game implementation of the Add to queue button
         /// </summary>
         /// <param name="music">Target music</param>
         /// <param name="viewController">Source view controller</param>
-        public override void AddToQueue(Music music, CP_SDK.UI.IViewController viewController)
+        public override void AddToQueue(Music music, IViewController viewController)
         {
-
         }
+
         /// <summary>
         /// Shuffle music collection
         /// </summary>
         public override void Shuffle()
         {
-            for (var l_I = 0; l_I < m_Musics.Count; ++l_I)
+            for (int l_I = 0; l_I < m_Musics.Count; ++l_I)
             {
-                var l_Swapped = m_Musics[l_I];
-                var l_NewIndex = UnityEngine.Random.Range(l_I, m_Musics.Count);
+                Music l_Swapped  = m_Musics[l_I];
+                int   l_NewIndex = Random.Range(l_I, m_Musics.Count);
 
-                m_Musics[l_I] = m_Musics[l_NewIndex];
+                m_Musics[l_I]        = m_Musics[l_NewIndex];
                 m_Musics[l_NewIndex] = l_Swapped;
             }
         }
@@ -84,19 +88,21 @@ namespace ChatPlexMod_MenuMusic.Data
 
             try
             {
-                var l_BaseDirectory = $"UserData/{CP_SDK.ChatPlexSDK.ProductName}Plus/MenuMusic/CustomMusic";
-                var l_Files         = new List<String>();
+                string l_BaseDirectory = $"UserData/{ChatPlexSDK.ProductName}Plus/MenuMusic/CustomMusic";
+                var    l_Files         = new List<string>();
 
                 if (!Directory.Exists(l_BaseDirectory))
                     Directory.CreateDirectory(l_BaseDirectory);
 
-                l_Files.AddRange(Directory.GetFiles(l_BaseDirectory, "*.ogg").Union(Directory.GetFiles(l_BaseDirectory, "*.egg")));
+                l_Files.AddRange(Directory.GetFiles(l_BaseDirectory, "*.ogg")
+                                     .Union(Directory.GetFiles(l_BaseDirectory, "*.egg")));
 
-                foreach (var l_File in l_Files)
+                foreach (string l_File in l_Files)
                 {
-                    var l_FixedFile             = Path.GetFullPath(l_File);
-                    var l_PathWithoutExtension  = Path.Combine(Path.GetDirectoryName(l_FixedFile), Path.GetFileNameWithoutExtension(l_FixedFile));
-                    var l_CoverPath             = null as string;
+                    string l_FixedFile = Path.GetFullPath(l_File);
+                    string l_PathWithoutExtension =
+                        Path.Combine(Path.GetDirectoryName(l_FixedFile), Path.GetFileNameWithoutExtension(l_FixedFile));
+                    string l_CoverPath = null;
 
                     if (File.Exists(l_PathWithoutExtension + ".jpg"))
                         l_CoverPath = l_PathWithoutExtension + ".jpg";
@@ -104,18 +110,20 @@ namespace ChatPlexMod_MenuMusic.Data
                         l_CoverPath = l_PathWithoutExtension + ".png";
 
                     m_Musics.Add(new Music(
-                        this,
-                        l_FixedFile,
-                        l_CoverPath,
-                        Path.GetFileNameWithoutExtension(l_FixedFile),
-                        " "
-                    ));
+                                     this,
+                                     l_FixedFile,
+                                     l_CoverPath,
+                                     Path.GetFileNameWithoutExtension(l_FixedFile),
+                                     " "
+                                 ));
                 }
+
                 Shuffle();
             }
             catch (Exception p_Exception)
             {
-                Logger.Instance.Error("[ChatPlexMod_MenuMusic.Data][CustomMusicProvider.Coroutine_Load] GetSongsInDirectory");
+                Logger.Instance.Error(
+                    "[ChatPlexMod_MenuMusic.Data][CustomMusicProvider.Coroutine_Load] GetSongsInDirectory");
                 Logger.Instance.Error(p_Exception);
             }
 

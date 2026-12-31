@@ -1,4 +1,5 @@
-﻿using HarmonyLib;
+﻿using CP_SDK_BS.Game;
+using HarmonyLib;
 using UnityEngine;
 
 namespace BeatSaberPlus_NoteTweaker.Patches
@@ -10,17 +11,17 @@ namespace BeatSaberPlus_NoteTweaker.Patches
     [HarmonyPatch(nameof(BombNoteController.Init))]
     public class PBombNoteController : BombNoteController
     {
-        private static int      SIMPLE_COLOR_ID = Shader.PropertyToID("_SimpleColor");
-        private static Color    DEFAULT_COLOR   = new Color(0.251f, 0.251f, 0.251f, 1.000f);
+        private static readonly int   SIMPLE_COLOR_ID = Shader.PropertyToID("_SimpleColor");
+        private static readonly Color DEFAULT_COLOR   = new Color(0.251f, 0.251f, 0.251f, 1.000f);
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        private static bool     m_Enabled           = false;
-        private static bool     m_TempEnabled       = false;
-        private static Color    m_Color             = DEFAULT_COLOR;
-        private static Material m_SharedMaterial    = null;
-        private static bool     m_ShouldRecolorize  = false;
+        private static bool     m_Enabled;
+        private static bool     m_TempEnabled;
+        private static Color    m_Color = DEFAULT_COLOR;
+        private static Material m_SharedMaterial;
+        private static bool     m_ShouldRecolorize;
         private static Vector3  m_Scale;
         private static float    m_InvScale;
         private static Vector3  m_TempScale;
@@ -46,8 +47,9 @@ namespace BeatSaberPlus_NoteTweaker.Patches
             if (!m_Enabled && !m_TempEnabled)
                 return;
 
-            __instance.transform.localScale                  = m_TempEnabled ? m_TempScale       : m_Scale;
-            ____cuttableBySaber.GetComponent<SphereCollider>().radius   = 0.18f * (m_TempEnabled ? m_TempInvScale : m_InvScale);
+            __instance.transform.localScale = m_TempEnabled ? m_TempScale : m_Scale;
+            ____cuttableBySaber.GetComponent<SphereCollider>().radius =
+                0.18f * (m_TempEnabled ? m_TempInvScale : m_InvScale);
         }
 
         ////////////////////////////////////////////////////////////////////////////
@@ -59,26 +61,27 @@ namespace BeatSaberPlus_NoteTweaker.Patches
         /// <param name="p_OnSceneSwitch">Reset on scene switch</param>
         internal static void SetFromConfig(bool p_OnSceneSwitch)
         {
-            var l_Profile   = NTConfig.Instance.GetActiveProfile();
-            var l_BombScale = FilterScale(NTConfig.Instance.Enabled ? l_Profile.BombsScale : 1.0f);
+            NTConfig._Profile l_Profile   = NTConfig.Instance.GetActiveProfile();
+            float             l_BombScale = FilterScale(NTConfig.Instance.Enabled ? l_Profile.BombsScale : 1.0f);
 
-            m_Enabled               = IsScaleAllowed() ? NTConfig.Instance.Enabled : false;
-            m_ShouldRecolorize      = true;
-            m_Color                 = (m_Enabled && l_Profile.BombsOverrideColor) ? l_Profile.BombsColor : DEFAULT_COLOR;
-            m_Scale                 = (     l_BombScale) * Vector3.one;
-            m_InvScale              =  1f / l_BombScale;
+            m_Enabled          = IsScaleAllowed() ? NTConfig.Instance.Enabled : false;
+            m_ShouldRecolorize = true;
+            m_Color            = m_Enabled && l_Profile.BombsOverrideColor ? l_Profile.BombsColor : DEFAULT_COLOR;
+            m_Scale            = l_BombScale * Vector3.one;
+            m_InvScale         = 1f          / l_BombScale;
 
             if (p_OnSceneSwitch)
                 m_TempEnabled = false;
 
             if (m_SharedMaterial)
             {
-                if (CP_SDK_BS.Game.Logic.ActiveScene == CP_SDK_BS.Game.Logic.ESceneType.Playing)
+                if (Logic.ActiveScene == Logic.ESceneType.Playing)
                     m_SharedMaterial.SetColor(SIMPLE_COLOR_ID, m_Color);
                 else
                     m_SharedMaterial.SetColor(SIMPLE_COLOR_ID, DEFAULT_COLOR);
             }
         }
+
         /// <summary>
         /// Set temp config
         /// </summary>
@@ -91,10 +94,11 @@ namespace BeatSaberPlus_NoteTweaker.Patches
 
             p_Scale = FilterScale(p_Scale);
 
-            m_TempEnabled       = p_Enabled;
-            m_TempScale         =       (p_Scale) * Vector3.one;
-            m_TempInvScale      =  1f / (p_Scale);
+            m_TempEnabled  = p_Enabled;
+            m_TempScale    = p_Scale * Vector3.one;
+            m_TempInvScale = 1f      / p_Scale;
         }
+
         /// <summary>
         /// Bomb color override
         /// </summary>
@@ -108,8 +112,8 @@ namespace BeatSaberPlus_NoteTweaker.Patches
                 m_Color = p_NewColor;
             else
             {
-                var l_Profile = NTConfig.Instance.GetActiveProfile();
-                m_Color = (m_Enabled && l_Profile.BombsOverrideColor) ? l_Profile.BombsColor : DEFAULT_COLOR;
+                NTConfig._Profile l_Profile = NTConfig.Instance.GetActiveProfile();
+                m_Color = m_Enabled && l_Profile.BombsOverrideColor ? l_Profile.BombsColor : DEFAULT_COLOR;
             }
         }
 
@@ -122,13 +126,14 @@ namespace BeatSaberPlus_NoteTweaker.Patches
         /// <returns></returns>
         private static bool IsScaleAllowed()
         {
-            if ((CP_SDK_BS.Game.Logic.LevelData?.Data?.gameplayModifiers?.proMode ?? false)
-             || (CP_SDK_BS.Game.Logic.LevelData?.Data?.gameplayModifiers?.smallCubes ?? false)
-             || (CP_SDK_BS.Game.Logic.LevelData?.Data?.gameplayModifiers?.strictAngles ?? false))
+            if ((Logic.LevelData?.Data?.gameplayModifiers?.proMode      ?? false)
+             || (Logic.LevelData?.Data?.gameplayModifiers?.smallCubes   ?? false)
+             || (Logic.LevelData?.Data?.gameplayModifiers?.strictAngles ?? false))
                 return false;
 
             return true;
         }
+
         /// <summary>
         /// Filter note scaling
         /// </summary>

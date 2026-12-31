@@ -12,7 +12,7 @@ namespace BeatSaberPlus_GameTweaker.Patches
         /// <summary>
         /// SaberBurnMarkArea instance
         /// </summary>
-        private static SaberBurnMarkArea m_SaberBurnMarkArea = null;
+        private static SaberBurnMarkArea m_SaberBurnMarkArea;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////

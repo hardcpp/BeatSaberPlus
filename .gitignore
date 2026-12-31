@@ -76,3 +76,4 @@ ChatEmoteRainUnity/[Mm]emoryCaptures/
 ChatEmoteRainUnity/[Aa]ssets/Plugins/Editor/JetBrains*
 
 *.csproj.user
+*.sln.DotSettings.user

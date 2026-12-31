@@ -1,11 +1,13 @@
-﻿using Newtonsoft.Json;
+﻿using CP_SDK;
+using CP_SDK.Config;
+using Newtonsoft.Json;
 
 namespace BeatSaberPlus_SongOverlay
 {
     /// <summary>
     /// Config class helper
     /// </summary>
-    internal class SOConfig : CP_SDK.Config.JsonConfig<SOConfig>
+    internal class SOConfig : JsonConfig<SOConfig>
     {
         [JsonProperty] internal bool Enabled = true;
 
@@ -17,7 +19,7 @@ namespace BeatSaberPlus_SongOverlay
         /// </summary>
         /// <returns></returns>
         public override string GetRelativePath()
-            => $"{CP_SDK.ChatPlexSDK.ProductName}Plus/SongOverlay/Config";
+            => $"{ChatPlexSDK.ProductName}Plus/SongOverlay/Config";
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -28,7 +30,6 @@ namespace BeatSaberPlus_SongOverlay
         /// <param name="p_OnCreation">On creation</param>
         protected override void OnInit(bool p_OnCreation)
         {
-
         }
     }
 }

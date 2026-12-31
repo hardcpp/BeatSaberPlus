@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json;
+﻿using ChatPlexMod_ChatIntegrations.Enums;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 using Newtonsoft.Json.Linq;
 
@@ -6,8 +7,8 @@ namespace ChatPlexMod_ChatIntegrations.Models.Conditions
 {
     public class Subscription_PlanType : Condition
     {
-        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include), JsonConverter(typeof(StringEnumConverter))]
-        public Enums.TwitchSubscribtionPlanType.E SubscribtionPlanType = Enums.TwitchSubscribtionPlanType.E.Tier1;
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)] [JsonConverter(typeof(StringEnumConverter))]
+        public TwitchSubscribtionPlanType.E SubscribtionPlanType = TwitchSubscribtionPlanType.E.Tier1;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -19,18 +20,19 @@ namespace ChatPlexMod_ChatIntegrations.Models.Conditions
         public override void OnDeserialized(JObject p_Serialized)
         {
             if (p_Serialized.ContainsKey("SubscribtionPlanType")
-                || !p_Serialized.ContainsKey("PlanType"))
+             || !p_Serialized.ContainsKey("PlanType"))
                 return;
 
-            SubscribtionPlanType = Enums.TwitchSubscribtionPlanType.ToEnum(p_Serialized["PlanType"].Value<int>());
+            SubscribtionPlanType = TwitchSubscribtionPlanType.ToEnum(p_Serialized["PlanType"].Value<int>());
         }
     }
 
     public class Subscription_PurchasedMonthCount : Condition
     {
-        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include), JsonConverter(typeof(StringEnumConverter))]
-        public Enums.Comparison.E Comparison = Enums.Comparison.E.GreaterOrEqual;
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)] [JsonConverter(typeof(StringEnumConverter))]
+        public Comparison.E Comparison = Enums.Comparison.E.GreaterOrEqual;
+
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
-        public uint Count = 0;
+        public uint Count;
     }
 }

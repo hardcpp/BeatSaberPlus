@@ -6,8 +6,10 @@ namespace ChatPlexMod_ChatIntegrations.Models.Actions
     {
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public uint Delay = 10;
+
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
-        public uint DelayMs = 0;
+        public uint DelayMs;
+
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public bool PreventNextActionFailure = true;
     }
@@ -18,13 +20,16 @@ namespace ChatPlexMod_ChatIntegrations.Models.Actions
     public class Misc_PlaySound : Action
     {
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
-        public float Volume = 0;
+        public float Volume;
+
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public float PitchMin = 1;
+
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public float PitchMax = 1;
+
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
-        public bool KillOnSceneSwitch = false;
+        public bool KillOnSceneSwitch;
     }
 
     ////////////////////////////////////////////////////////////////////////////

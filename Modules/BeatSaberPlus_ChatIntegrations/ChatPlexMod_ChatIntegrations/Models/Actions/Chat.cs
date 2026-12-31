@@ -19,6 +19,6 @@ namespace ChatPlexMod_ChatIntegrations.Models.Actions
     public class Chat_ToggleVisibility : Action
     {
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
-        public int ToggleType = 0;
+        public int ToggleType;
     }
 }

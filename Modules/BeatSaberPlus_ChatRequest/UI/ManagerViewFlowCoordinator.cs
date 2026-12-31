@@ -1,21 +1,29 @@
-﻿using CP_SDK.UI.Views;
-using UnityEngine;
+﻿using CP_SDK.UI;
 
 namespace BeatSaberPlus_ChatRequest.UI
 {
     /// <summary>
     /// Manager UI flow coordinator
     /// </summary>
-    internal sealed class ManagerViewFlowCoordinator : CP_SDK.UI.FlowCoordinator<ManagerViewFlowCoordinator>
+    internal sealed class ManagerViewFlowCoordinator : FlowCoordinator<ManagerViewFlowCoordinator>
     {
-        public override string Title => "Chat Request";
-
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        private ManagerLeftView     m_ManagerLeftView;
-        private ManagerMainView     m_ManagerMainView;
-        private ManagerRightView    m_ManagerRightView;
+        private         ManagerLeftView  m_ManagerLeftView;
+        private         ManagerMainView  m_ManagerMainView;
+        private         ManagerRightView m_ManagerRightView;
+        public override string           Title => "Chat Request";
+
+        /// <summary>
+        /// On destroy
+        /// </summary>
+        internal void OnDestroy()
+        {
+            UISystem.DestroyUI(ref m_ManagerLeftView);
+            UISystem.DestroyUI(ref m_ManagerMainView);
+            UISystem.DestroyUI(ref m_ManagerRightView);
+        }
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -25,18 +33,9 @@ namespace BeatSaberPlus_ChatRequest.UI
         /// </summary>
         public override void Init()
         {
-            m_ManagerLeftView   = CP_SDK.UI.UISystem.CreateViewController<ManagerLeftView>();
-            m_ManagerMainView   = CP_SDK.UI.UISystem.CreateViewController<ManagerMainView>();
-            m_ManagerRightView  = CP_SDK.UI.UISystem.CreateViewController<ManagerRightView>();
-        }
-        /// <summary>
-        /// On destroy
-        /// </summary>
-        internal void OnDestroy()
-        {
-            CP_SDK.UI.UISystem.DestroyUI(ref m_ManagerLeftView);
-            CP_SDK.UI.UISystem.DestroyUI(ref m_ManagerMainView);
-            CP_SDK.UI.UISystem.DestroyUI(ref m_ManagerRightView);
+            m_ManagerLeftView  = UISystem.CreateViewController<ManagerLeftView>();
+            m_ManagerMainView  = UISystem.CreateViewController<ManagerMainView>();
+            m_ManagerRightView = UISystem.CreateViewController<ManagerRightView>();
         }
 
         ////////////////////////////////////////////////////////////////////////////
@@ -46,7 +45,7 @@ namespace BeatSaberPlus_ChatRequest.UI
         /// Get initial views controller
         /// </summary>
         /// <returns>(Middle, Left, Right)</returns>
-        protected override sealed (CP_SDK.UI.IViewController, CP_SDK.UI.IViewController, CP_SDK.UI.IViewController) GetInitialViewsController()
+        protected override (IViewController, IViewController, IViewController) GetInitialViewsController()
             => (m_ManagerMainView, m_ManagerLeftView, m_ManagerRightView);
     }
 }

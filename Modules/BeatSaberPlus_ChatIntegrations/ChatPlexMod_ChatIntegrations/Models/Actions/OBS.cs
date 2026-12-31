@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json;
+﻿using ChatPlexMod_ChatIntegrations.Enums;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 using Newtonsoft.Json.Linq;
 
@@ -42,8 +43,8 @@ namespace ChatPlexMod_ChatIntegrations.Models.Actions
 
     public class OBS_ToggleStudioMode : Action
     {
-        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include), JsonConverter(typeof(StringEnumConverter))]
-        public Enums.Toggle.E ChangeType = Enums.Toggle.E.Toggle;
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)] [JsonConverter(typeof(StringEnumConverter))]
+        public Toggle.E ChangeType = Toggle.E.Toggle;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -55,10 +56,10 @@ namespace ChatPlexMod_ChatIntegrations.Models.Actions
         public override void OnDeserialized(JObject p_Serialized)
         {
             if (p_Serialized.ContainsKey("ChangeType")
-            || !p_Serialized.ContainsKey("ToggleType"))
+             || !p_Serialized.ContainsKey("ToggleType"))
                 return;
 
-            ChangeType = Enums.Toggle.ToEnum(p_Serialized["ToggleType"].Value<int>());
+            ChangeType = Toggle.ToEnum(p_Serialized["ToggleType"].Value<int>());
         }
     }
 
@@ -67,10 +68,12 @@ namespace ChatPlexMod_ChatIntegrations.Models.Actions
 
     public class OBS_ToggleSource : Action
     {
-        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include), JsonConverter(typeof(StringEnumConverter))]
-        public Enums.Toggle.E ChangeType = Enums.Toggle.E.Toggle;
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)] [JsonConverter(typeof(StringEnumConverter))]
+        public Toggle.E ChangeType = Toggle.E.Toggle;
+
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public string SceneName = "";
+
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public string SourceName = "";
 
@@ -84,10 +87,10 @@ namespace ChatPlexMod_ChatIntegrations.Models.Actions
         public override void OnDeserialized(JObject p_Serialized)
         {
             if (p_Serialized.ContainsKey("ChangeType")
-            || !p_Serialized.ContainsKey("ToggleType"))
+             || !p_Serialized.ContainsKey("ToggleType"))
                 return;
 
-            ChangeType = Enums.Toggle.ToEnum(p_Serialized["ToggleType"].Value<int>());
+            ChangeType = Toggle.ToEnum(p_Serialized["ToggleType"].Value<int>());
         }
     }
 
@@ -96,10 +99,12 @@ namespace ChatPlexMod_ChatIntegrations.Models.Actions
 
     public class OBS_ToggleSourceAudio : Action
     {
-        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include), JsonConverter(typeof(StringEnumConverter))]
-        public Enums.Toggle.E ChangeType = Enums.Toggle.E.Toggle;
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)] [JsonConverter(typeof(StringEnumConverter))]
+        public Toggle.E ChangeType = Toggle.E.Toggle;
+
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public string SceneName = "";
+
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public string SourceName = "";
 
@@ -113,10 +118,10 @@ namespace ChatPlexMod_ChatIntegrations.Models.Actions
         public override void OnDeserialized(JObject p_Serialized)
         {
             if (p_Serialized.ContainsKey("ChangeType")
-            || !p_Serialized.ContainsKey("ToggleType"))
+             || !p_Serialized.ContainsKey("ToggleType"))
                 return;
 
-            ChangeType = Enums.Toggle.ToEnum(p_Serialized["ToggleType"].Value<int>());
+            ChangeType = Toggle.ToEnum(p_Serialized["ToggleType"].Value<int>());
         }
     }
 
@@ -125,12 +130,15 @@ namespace ChatPlexMod_ChatIntegrations.Models.Actions
 
     public class OBS_ToggleSourceFilter : Action
     {
-        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include), JsonConverter(typeof(StringEnumConverter))]
-        public Enums.Toggle.E ChangeType = Enums.Toggle.E.Toggle;
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)] [JsonConverter(typeof(StringEnumConverter))]
+        public Toggle.E ChangeType = Toggle.E.Toggle;
+
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public string SceneName = "";
+
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public string SourceName = "";
+
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public string FilterName = "";
     }
@@ -141,11 +149,14 @@ namespace ChatPlexMod_ChatIntegrations.Models.Actions
     public class OBS_Transition : Action
     {
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
-        public bool OverrideDuration = false;
+        public bool OverrideDuration;
+
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public int Duration = 300;
+
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
-        public bool OverrideTransition = false;
+        public bool OverrideTransition;
+
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public string Transition = "Fade";
     }

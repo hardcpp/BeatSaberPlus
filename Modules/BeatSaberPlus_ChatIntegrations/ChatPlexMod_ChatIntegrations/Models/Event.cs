@@ -1,5 +1,5 @@
-﻿using Newtonsoft.Json;
-using System;
+﻿using System;
+using Newtonsoft.Json;
 
 namespace ChatPlexMod_ChatIntegrations.Models
 {
@@ -11,17 +11,23 @@ namespace ChatPlexMod_ChatIntegrations.Models
     {
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public string GUID = "";
+
         [JsonProperty]
         public string Name = "?";
+
         [JsonProperty]
         public string Type = "?";
+
         [JsonProperty]
-        public bool Enabled = false;
+        public bool Enabled;
+
         [JsonProperty]
-        public UInt64 UsageCount = 0;
+        public ulong UsageCount;
+
         [JsonProperty]
-        public Int64 CreationDate = 0;
+        public long CreationDate;
+
         [JsonProperty]
-        public Int64 LastUsageDate = 0;
+        public long LastUsageDate;
     }
 }

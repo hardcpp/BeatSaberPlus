@@ -1,4 +1,6 @@
-﻿using CP_SDK.XUI;
+﻿using System;
+using ChatPlexMod_ChatIntegrations.Models;
+using CP_SDK.XUI;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 
@@ -9,10 +11,15 @@ namespace ChatPlexMod_ChatIntegrations.Interfaces
     /// </summary>
     public abstract class ICondition<t_Condition, t_Model> : IConditionBase
         where t_Condition : ICondition<t_Condition, t_Model>, new()
-        where t_Model     : Models.Condition, new()
+        where t_Model : Condition, new()
     {
-        public override bool    IsEnabled       { get => Model.Enabled; set { Model.Enabled = value; } }
-        public virtual  string  UIPlaceHolder   => "<alpha=#AA><i>No available settings...</i>";
+        public override bool IsEnabled
+        {
+            get => Model.Enabled;
+            set => Model.Enabled = value;
+        }
+
+        public virtual string UIPlaceHolder => "<alpha=#AA><i>No available settings...</i>";
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -30,6 +37,7 @@ namespace ChatPlexMod_ChatIntegrations.Interfaces
         /// </summary>
         /// <returns></returns>
         public override string GetTypeName() => typeof(t_Condition).Name;
+
         /// <summary>
         /// Serialize
         /// </summary>
@@ -39,6 +47,7 @@ namespace ChatPlexMod_ChatIntegrations.Interfaces
             Model.Type = GetTypeName();
             return JObject.FromObject(Model);
         }
+
         /// <summary>
         /// Unserialize
         /// </summary>
@@ -48,7 +57,7 @@ namespace ChatPlexMod_ChatIntegrations.Interfaces
             if (!p_Serialized.ContainsKey("Type"))
                 return false;
 
-            var l_Type = p_Serialized["Type"].Value<string>();
+            string l_Type = p_Serialized["Type"].Value<string>();
             if (l_Type != GetTypeName())
                 return false;
 
@@ -59,9 +68,10 @@ namespace ChatPlexMod_ChatIntegrations.Interfaces
 
                 return true;
             }
-            catch (System.Exception l_Exception)
+            catch (Exception l_Exception)
             {
-                Logger.Instance.Error($"[ChatPlexMod_ChatIntegrations.Interfaces][ICondition<{typeof(t_Condition).Name}, {typeof(t_Model).Name}.Unserialize] Error:");
+                Logger.Instance.Error(
+                    $"[ChatPlexMod_ChatIntegrations.Interfaces][ICondition<{typeof(t_Condition).Name}, {typeof(t_Model).Name}.Unserialize] Error:");
                 Logger.Instance.Error(l_Exception);
             }
 

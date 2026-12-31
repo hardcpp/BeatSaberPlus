@@ -1,10 +1,12 @@
-﻿using Newtonsoft.Json;
+﻿using ChatPlexMod_ChatIntegrations.Enums;
+using ChatPlexMod_ChatIntegrations.Models;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 using Newtonsoft.Json.Linq;
 
 namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Models.Actions
 {
-    public class Camera2_SwitchToScene : ChatPlexMod_ChatIntegrations.Models.Action
+    public class Camera2_SwitchToScene : Action
     {
         [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
         public string SceneName = "";
@@ -13,12 +15,13 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Models.Actions
     ////////////////////////////////////////////////////////////////////////////
     ////////////////////////////////////////////////////////////////////////////
 
-    public class Camera2_ToggleCamera : ChatPlexMod_ChatIntegrations.Models.Action
+    public class Camera2_ToggleCamera : Action
     {
         [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
         public string CameraName = "";
-        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include), JsonConverter(typeof(StringEnumConverter))]
-        public ChatPlexMod_ChatIntegrations.Enums.Toggle.E ChangeType = ChatPlexMod_ChatIntegrations.Enums.Toggle.E.Toggle;
+
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)] [JsonConverter(typeof(StringEnumConverter))]
+        public Toggle.E ChangeType = Toggle.E.Toggle;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -26,10 +29,10 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Models.Actions
         public override void OnDeserialized(JObject p_Serialized)
         {
             if (p_Serialized.ContainsKey("ChangeType")
-            || !p_Serialized.ContainsKey("ToggleType"))
+             || !p_Serialized.ContainsKey("ToggleType"))
                 return;
 
-            ChangeType = ChatPlexMod_ChatIntegrations.Enums.Toggle.ToEnum(p_Serialized["ToggleType"].Value<int>());
+            ChangeType = Toggle.ToEnum(p_Serialized["ToggleType"].Value<int>());
         }
     }
 }

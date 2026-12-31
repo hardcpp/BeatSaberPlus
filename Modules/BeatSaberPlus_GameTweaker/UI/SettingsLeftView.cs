@@ -1,4 +1,6 @@
-﻿using CP_SDK.XUI;
+﻿using CP_SDK.UI;
+using CP_SDK.XUI;
+using TMPro;
 using UnityEngine;
 
 namespace BeatSaberPlus_GameTweaker.UI
@@ -6,10 +8,11 @@ namespace BeatSaberPlus_GameTweaker.UI
     /// <summary>
     /// Settings left view
     /// </summary>
-    internal sealed class SettingsLeftView : CP_SDK.UI.ViewController<SettingsLeftView>
+    internal sealed class SettingsLeftView : ViewController<SettingsLeftView>
     {
         private static readonly string s_InformationStr = "<line-height=125%><b>Game Tweaker</b>"
-            + "\n" + "<i><color=#CCCCCCFF>This module allow you to customize your game experience, remove some boring base game features, and add new cool features/tweaks</color></i>";
+                                                        + "\n" +
+                                                          "<i><color=#CCCCCCFF>This module allow you to customize your game experience, remove some boring base game features, and add new cool features/tweaks</color></i>";
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -17,25 +20,23 @@ namespace BeatSaberPlus_GameTweaker.UI
         /// <summary>
         /// On view creation
         /// </summary>
-        protected override sealed void OnViewCreation()
+        protected override void OnViewCreation()
         {
             Templates.FullRectLayout(
-                Templates.TitleBar("Information"),
-
-                Templates.ScrollableInfos(50,
-                    XUIText.Make(s_InformationStr)
-                        .SetAlign(TMPro.TextAlignmentOptions.Left)
-                ),
-
-                Templates.ExpandedButtonsLine(
-                    XUIPrimaryButton.Make("Reset", OnResetButton)
-                ),
-                Templates.ExpandedButtonsLine(
-                    XUISecondaryButton.Make("Documentation", OnDocumentationButton)
+                    Templates.TitleBar("Information"),
+                    Templates.ScrollableInfos(50,
+                                              XUIText.Make(s_InformationStr)
+                                                  .SetAlign(TextAlignmentOptions.Left)
+                    ),
+                    Templates.ExpandedButtonsLine(
+                        XUIPrimaryButton.Make("Reset", OnResetButton)
+                    ),
+                    Templates.ExpandedButtonsLine(
+                        XUISecondaryButton.Make("Documentation", OnDocumentationButton)
+                    )
                 )
-            )
-            .SetBackground(true, null, true)
-            .BuildUI(transform);
+                .SetBackground(true, null, true)
+                .BuildUI(transform);
         }
 
         ////////////////////////////////////////////////////////////////////////////
@@ -46,19 +47,20 @@ namespace BeatSaberPlus_GameTweaker.UI
         /// </summary>
         private void OnResetButton()
         {
-            ShowConfirmationModal("<color=yellow><b>Do you really want to reset\ngame tweaker configuration?", (p_Confirm) =>
-            {
-                if (!p_Confirm)
-                    return;
+            ShowConfirmationModal("<color=yellow><b>Do you really want to reset\ngame tweaker configuration?", p_Confirm
+                                      =>
+                                  {
+                                      if (!p_Confirm)
+                                          return;
 
-                /// Reset config
-                GTConfig.Instance.Reset();
-                GTConfig.Instance.Enabled = true;
-                GTConfig.Instance.Save();
+                                      /// Reset config
+                                      GTConfig.Instance.Reset();
+                                      GTConfig.Instance.Enabled = true;
+                                      GTConfig.Instance.Save();
 
-                /// Refresh values
-                SettingsMainView.Instance.RefreshSettings();
-            });
+                                      /// Refresh values
+                                      SettingsMainView.Instance.RefreshSettings();
+                                  });
         }
 
         ////////////////////////////////////////////////////////////////////////////

@@ -1,6 +1,7 @@
-﻿using CP_SDK.Chat.Interfaces;
-using System;
+﻿using System;
 using System.Runtime.CompilerServices;
+using CP_SDK.Chat.Interfaces;
+using CP_SDK.UI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -13,28 +14,26 @@ namespace ChatPlexMod_Chat.Components
     [RequireComponent(typeof(RectTransform))]
     internal class ChatMessageWidget : MonoBehaviour
     {
-        internal static float s_TopDownMargins = 1;
+        internal static float s_TopDownMargins   = 1;
         internal static float s_LeftRightMargins = 4;
+        internal        bool  EnableCallback     = false;
+        internal        float Height;
+        private         Image m_Accent;
+        private         Image m_Highlight;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        private Vector3 m_LocalPosition = Vector3.zero;
-        private Image   m_Highlight     = null;
-        private Image   m_Accent        = null;
+        private  Vector3 m_LocalPosition = Vector3.zero;
+        internal float   PositionY;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        internal RectTransform      RTranform       = null;
-        internal IChatService       Service         = null;
-        internal ChatMessageText    Text            = null;
-        internal ChatMessageText    SubText         = null;
-        internal bool               EnableCallback  = false;
-        internal float              Height          = 0f;
-        internal float              PositionY       = 0f;
-
-        internal event Action OnLatePreRenderRebuildComplete;
+        internal RectTransform   RTranform;
+        internal IChatService    Service = null;
+        internal ChatMessageText SubText;
+        internal ChatMessageText Text;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -47,6 +46,7 @@ namespace ChatPlexMod_Chat.Components
             get => m_Accent.color;
             set => m_Accent.color = value;
         }
+
         /// <summary>
         /// Highlight color
         /// </summary>
@@ -55,6 +55,7 @@ namespace ChatPlexMod_Chat.Components
             get => m_Highlight.color;
             set => m_Highlight.color = value;
         }
+
         /// <summary>
         /// Enable or disable Highlight
         /// </summary>
@@ -63,6 +64,7 @@ namespace ChatPlexMod_Chat.Components
             get => m_Highlight.enabled;
             set => m_Highlight.enabled = value;
         }
+
         /// <summary>
         /// Enable or disable Accent
         /// </summary>
@@ -71,6 +73,7 @@ namespace ChatPlexMod_Chat.Components
             get => m_Accent.enabled;
             set => m_Accent.enabled = value;
         }
+
         /// <summary>
         /// Enable or disable SubText
         /// </summary>
@@ -92,23 +95,23 @@ namespace ChatPlexMod_Chat.Components
             RTranform = transform as RectTransform;
 
             /// Prepare highlight
-            m_Highlight = gameObject.AddComponent<Image>();
-            m_Highlight.raycastTarget   = false;
-            m_Highlight.material        = CP_SDK.UI.UISystem.Override_GetUIMaterial();
+            m_Highlight               = gameObject.AddComponent<Image>();
+            m_Highlight.raycastTarget = false;
+            m_Highlight.material      = UISystem.Override_GetUIMaterial();
 
-            RTranform.anchorMin  = new Vector2(0.5f, 0f);
-            RTranform.anchorMax  = new Vector2(0.5f, 0f);
-            RTranform.pivot      = new Vector2(0.5f, 0f);
+            RTranform.anchorMin = new Vector2(0.5f, 0f);
+            RTranform.anchorMax = new Vector2(0.5f, 0f);
+            RTranform.pivot     = new Vector2(0.5f, 0f);
 
             /// Prepare text
             Text = new GameObject().AddComponent<ChatMessageText>();
-            Text.rectTransform.anchorMin            = new Vector2(0f, 1f);
-            Text.rectTransform.anchorMax            = new Vector2(0f, 1f);
-            Text.rectTransform.pivot                = new Vector2(0f, 1f);
-            Text.rectTransform.localPosition        = Vector3.zero;
-            Text.margin                             = new Vector4(s_LeftRightMargins, s_TopDownMargins, s_LeftRightMargins, s_TopDownMargins);
-            Text.raycastTarget                      = false;
-            Text.enableWordWrapping                 = true;
+            Text.rectTransform.anchorMin = new Vector2(0f, 1f);
+            Text.rectTransform.anchorMax = new Vector2(0f, 1f);
+            Text.rectTransform.pivot = new Vector2(0f, 1f);
+            Text.rectTransform.localPosition = Vector3.zero;
+            Text.margin = new Vector4(s_LeftRightMargins, s_TopDownMargins, s_LeftRightMargins, s_TopDownMargins);
+            Text.raycastTarget = false;
+            Text.enableWordWrapping = true;
             TMProProxy.TMP_Text_SetFontStyle(Text, FontStyles.Normal);
             TMProProxy.TMP_Text_SetTextOverflowMode(Text, TextOverflowModes.Overflow);
             TMProProxy.TMP_Text_SetAlignment(Text, TextAlignmentOptions.TopLeft);
@@ -116,30 +119,30 @@ namespace ChatPlexMod_Chat.Components
 
             /// Prepare sub text
             SubText = new GameObject().AddComponent<ChatMessageText>();
-            SubText.rectTransform.anchorMin         = new Vector2(0f, 1f);
-            SubText.rectTransform.anchorMax         = new Vector2(0f, 1f);
-            SubText.rectTransform.pivot             = new Vector2(0f, 1f);
-            SubText.rectTransform.localPosition     = Vector3.zero;
-            SubText.margin                          = new Vector4(s_LeftRightMargins, s_TopDownMargins, s_LeftRightMargins, s_TopDownMargins);
-            SubText.raycastTarget                   = false;
-            SubText.enableWordWrapping              = true;
+            SubText.rectTransform.anchorMin = new Vector2(0f, 1f);
+            SubText.rectTransform.anchorMax = new Vector2(0f, 1f);
+            SubText.rectTransform.pivot = new Vector2(0f, 1f);
+            SubText.rectTransform.localPosition = Vector3.zero;
+            SubText.margin = new Vector4(s_LeftRightMargins, s_TopDownMargins, s_LeftRightMargins, s_TopDownMargins);
+            SubText.raycastTarget = false;
+            SubText.enableWordWrapping = true;
             TMProProxy.TMP_Text_SetFontStyle(SubText, FontStyles.Normal);
             TMProProxy.TMP_Text_SetTextOverflowMode(SubText, TextOverflowModes.Overflow);
             TMProProxy.TMP_Text_SetAlignment(SubText, TextAlignmentOptions.TopLeft);
             SubText.OnLatePreRenderRebuildComplete += Text_OnLatePreRenderRebuildComplete;
 
             /// Accent image
-            m_Accent = new GameObject().AddComponent<Image>();
-            m_Accent.raycastTarget  = false;
-            m_Accent.type           = Image.Type.Sliced;
-            m_Accent.material       = CP_SDK.UI.UISystem.Override_GetUIMaterial();
-            m_Accent.sprite         = CP_SDK.UI.UISystem.GetUIRoundBGSprite();
-            m_Accent.color          = Color.white;
+            m_Accent               = new GameObject().AddComponent<Image>();
+            m_Accent.raycastTarget = false;
+            m_Accent.type          = Image.Type.Sliced;
+            m_Accent.material      = UISystem.Override_GetUIMaterial();
+            m_Accent.sprite        = UISystem.GetUIRoundBGSprite();
+            m_Accent.color         = Color.white;
 
             /// Disable all sub element by default
-            SubTextEnabled      = false;
-            HighlightEnabled    = false;
-            AccentEnabled       = false;
+            SubTextEnabled   = false;
+            HighlightEnabled = false;
+            AccentEnabled    = false;
 
             Text.rectTransform.SetParent(gameObject.transform, false);
             SubText.rectTransform.SetParent(gameObject.transform, false);
@@ -147,19 +150,22 @@ namespace ChatPlexMod_Chat.Components
 
             /// Update accent Layout UI transform
             var rTransform = m_Accent.gameObject.transform as RectTransform;
-            rTransform.anchorMin  = new Vector2(0, 0.5f);
-            rTransform.anchorMax  = new Vector2(0, 0.5f);
-            rTransform.sizeDelta  = new Vector2(1, 10);
-            rTransform.pivot      = new Vector2(0, 0.5f);
+            rTransform.anchorMin = new Vector2(0, 0.5f);
+            rTransform.anchorMax = new Vector2(0, 0.5f);
+            rTransform.sizeDelta = new Vector2(1, 10);
+            rTransform.pivot     = new Vector2(0, 0.5f);
         }
+
         /// <summary>
         /// When the GameObject is destroyed
         /// </summary>
         private void OnDestroy()
         {
-            Text.OnLatePreRenderRebuildComplete     -= Text_OnLatePreRenderRebuildComplete;
-            SubText.OnLatePreRenderRebuildComplete  -= Text_OnLatePreRenderRebuildComplete;
+            Text.OnLatePreRenderRebuildComplete    -= Text_OnLatePreRenderRebuildComplete;
+            SubText.OnLatePreRenderRebuildComplete -= Text_OnLatePreRenderRebuildComplete;
         }
+
+        internal event Action OnLatePreRenderRebuildComplete;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -171,10 +177,11 @@ namespace ChatPlexMod_Chat.Components
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal void SetPositionY(float p_PositionY)
         {
-            m_LocalPosition.y           = p_PositionY;
-            PositionY                   = p_PositionY;
-            RTranform.localPosition  = m_LocalPosition;
+            m_LocalPosition.y       = p_PositionY;
+            PositionY               = p_PositionY;
+            RTranform.localPosition = m_LocalPosition;
         }
+
         /// <summary>
         /// Set width
         /// </summary>
@@ -201,22 +208,27 @@ namespace ChatPlexMod_Chat.Components
             if (EnableCallback)
                 OnLatePreRenderRebuildComplete?.Invoke();
         }
+
         /// <summary>
         /// On text changed, update all width/height
         /// </summary>
         private void OnTextChanged()
         {
-            float l_TextHeight      = Mathf.Max(0, TMProProxy.TMP_Text_GetRendererValues(Text).y + (2 * s_TopDownMargins));
-            float l_SubTextHeight   = SubTextEnabled ? Mathf.Max(0, TMProProxy.TMP_Text_GetRendererValues(SubText).y + (2 * s_TopDownMargins)) : 0;
+            float l_TextHeight = Mathf.Max(0, TMProProxy.TMP_Text_GetRendererValues(Text).y + (2 * s_TopDownMargins));
+            float l_SubTextHeight = SubTextEnabled
+                ? Mathf.Max(0, TMProProxy.TMP_Text_GetRendererValues(SubText).y + (2 * s_TopDownMargins))
+                : 0;
 
             //if (l_TextHeight == 0)
             //    l_TextHeight = Text.GetPreferredValues(" ").y;
 
-            Height                  = l_TextHeight + l_SubTextHeight;
-            RTranform.sizeDelta  = new Vector2(RTranform.sizeDelta.x, Height);
+            Height              = l_TextHeight + l_SubTextHeight;
+            RTranform.sizeDelta = new Vector2(RTranform.sizeDelta.x, Height);
 
             if (SubText.enabled)
-                SubText.rectTransform.localPosition = new Vector3(SubText.rectTransform.localPosition.x, l_SubTextHeight, SubText.rectTransform.localPosition.z);
+                SubText.rectTransform.localPosition = new Vector3(SubText.rectTransform.localPosition.x,
+                                                                  l_SubTextHeight,
+                                                                  SubText.rectTransform.localPosition.z);
 
             if (m_Accent.enabled)
                 m_Accent.rectTransform.sizeDelta = new Vector2(s_LeftRightMargins / 2f, RTranform.sizeDelta.y);

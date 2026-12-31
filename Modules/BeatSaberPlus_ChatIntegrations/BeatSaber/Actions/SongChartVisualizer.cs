@@ -1,13 +1,18 @@
-﻿using CP_SDK.XUI;
-using System.Collections;
+﻿using System.Collections;
+using ChatPlexMod_ChatIntegrations.Enums;
+using ChatPlexMod_ChatIntegrations.Interfaces;
+using ChatPlexMod_ChatIntegrations.Models;
+using ChatPlexMod_SongChartVisualizer;
+using CP_SDK.Chat;
+using CP_SDK.XUI;
 using UnityEngine;
 
 namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Actions
 {
     public class SongChartVisualizer_ToggleVisibility
-        : ChatPlexMod_ChatIntegrations.Interfaces.IAction<SongChartVisualizer_ToggleVisibility, Models.Actions.SongChartVisualizer_ToggleVisibility>
+        : IAction<SongChartVisualizer_ToggleVisibility, Models.Actions.SongChartVisualizer_ToggleVisibility>
     {
-        private XUIDropdown m_ChangeType = null;
+        private XUIDropdown m_ChangeType;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -17,15 +22,15 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Actions
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        public override sealed void BuildUI(Transform p_Parent)
+        public sealed override void BuildUI(Transform p_Parent)
         {
-            XUIElements = new IXUIElement[]
+            XUIElements = new[]
             {
                 Templates.SettingsHGroup("Change type",
-                    XUIDropdown.Make()
-                        .SetOptions(ChatPlexMod_ChatIntegrations.Enums.Toggle.S).SetValue(ChatPlexMod_ChatIntegrations.Enums.Toggle.ToStr(Model.ChangeType))
-                        .OnValueChanged((_, __) => OnSettingChanged())
-                        .Bind(ref m_ChangeType)
+                                         XUIDropdown.Make()
+                                             .SetOptions(Toggle.S).SetValue(Toggle.ToStr(Model.ChangeType))
+                                             .OnValueChanged((_, __) => OnSettingChanged())
+                                             .Bind(ref m_ChangeType)
                 )
             };
 
@@ -36,30 +41,31 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Actions
         ////////////////////////////////////////////////////////////////////////////
 
         private void OnSettingChanged()
-            => Model.ChangeType = ChatPlexMod_ChatIntegrations.Enums.Toggle.ToEnum(m_ChangeType.Element.GetValue());
+            => Model.ChangeType = Toggle.ToEnum(m_ChangeType.Element.GetValue());
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        public override IEnumerator Eval(ChatPlexMod_ChatIntegrations.Models.EventContext p_Context)
+        public override IEnumerator Eval(EventContext p_Context)
         {
             if (!ModulePresence.SongChartVisualizer)
             {
                 p_Context.HasActionFailed = true;
-                CP_SDK.Chat.Service.Multiplexer?.InternalBroadcastSystemMessage("SongChartVisualizer: Action failed, SongChartVisualizer module is missing!");
+                Service.Multiplexer?.InternalBroadcastSystemMessage(
+                    "SongChartVisualizer: Action failed, SongChartVisualizer module is missing!");
                 yield break;
             }
 
-            var l_Instance = ChatPlexMod_SongChartVisualizer.SongChartVisualizer.Instance;
+            SongChartVisualizer l_Instance = SongChartVisualizer.Instance;
             switch (Model.ChangeType)
             {
-                case ChatPlexMod_ChatIntegrations.Enums.Toggle.E.Toggle:
+                case Toggle.E.Toggle:
                     l_Instance?.ToggleVisibility();
                     break;
-                case ChatPlexMod_ChatIntegrations.Enums.Toggle.E.Enable:
+                case Toggle.E.Enable:
                     l_Instance?.SetVisible(true);
                     break;
-                case ChatPlexMod_ChatIntegrations.Enums.Toggle.E.Disable:
+                case Toggle.E.Disable:
                     l_Instance?.SetVisible(false);
                     break;
             }

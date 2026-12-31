@@ -1,12 +1,17 @@
-﻿using Newtonsoft.Json;
-using System.IO;
+﻿using System.IO;
+using CP_SDK;
+using CP_SDK.Config;
+using Newtonsoft.Json;
 
 namespace ChatPlexMod_ChatIntegrations
 {
-    internal class CIConfig : CP_SDK.Config.JsonConfig<CIConfig>
+    internal class CIConfig : JsonConfig<CIConfig>
     {
-        [JsonProperty] internal bool Enabled = false;
-        [JsonProperty] internal string DataLocation = Path.Combine(CP_SDK.ChatPlexSDK.BasePath, $"UserData/{CP_SDK.ChatPlexSDK.ProductName}Plus/ChatIntegrations/");
+        [JsonProperty] internal bool Enabled;
+
+        [JsonProperty] internal string DataLocation =
+            Path.Combine(ChatPlexSDK.BasePath, $"UserData/{ChatPlexSDK.ProductName}Plus/ChatIntegrations/");
+
         [JsonProperty] internal string LastBackup = "";
 
         ////////////////////////////////////////////////////////////////////////////
@@ -17,7 +22,7 @@ namespace ChatPlexMod_ChatIntegrations
         /// </summary>
         /// <returns></returns>
         public override string GetRelativePath()
-            => $"{CP_SDK.ChatPlexSDK.ProductName}Plus/ChatIntegrations/Config";
+            => $"{ChatPlexSDK.ProductName}Plus/ChatIntegrations/Config";
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -28,7 +33,6 @@ namespace ChatPlexMod_ChatIntegrations
         /// <param name="p_OnCreation">On creation</param>
         protected override void OnInit(bool p_OnCreation)
         {
-
         }
     }
 }

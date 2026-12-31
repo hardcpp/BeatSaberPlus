@@ -1,4 +1,5 @@
-﻿using CP_SDK.Unity.Extensions;
+﻿using CP_SDK_BS.Game;
+using CP_SDK.Unity.Extensions;
 using HarmonyLib;
 using TMPro;
 
@@ -11,14 +12,16 @@ namespace BeatSaberPlus_GameTweaker.Patches
         /// <summary>
         /// DidActivate
         /// </summary>
-        internal static void Postfix(BeatmapLevel beatmapLevel, bool isFavorite,
-                                     ref TextMeshProUGUI ____songNameText)
+        internal static void Postfix(
+            BeatmapLevel        beatmapLevel,
+            bool                isFavorite,
+            ref TextMeshProUGUI ____songNameText)
         {
             if (GTConfig.Instance.LevelSelection.HighlightEnabled)
             {
-                CP_SDK_BS.Game.Levels.GetScoresByLevelID(beatmapLevel.levelID, out var l_HaveAnyScore, out var l_HaveAllScores);
+                Levels.GetScoresByLevelID(beatmapLevel.levelID, out bool l_HaveAnyScore, out bool l_HaveAllScores);
 
-                var l_ColorPrefix = "";
+                string l_ColorPrefix = "";
                 if (l_HaveAllScores)
                     l_ColorPrefix = "<" + ColorU.ToHexRGB(GTConfig.Instance.LevelSelection.HighlightAllPlayed) + ">";
                 else if (l_HaveAnyScore)

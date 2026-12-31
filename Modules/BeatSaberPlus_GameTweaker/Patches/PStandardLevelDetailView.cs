@@ -2,22 +2,16 @@
 
 //using BeatSaberMarkupLanguage;
 //using BeatSaberMarkupLanguage.Attributes;
-using HarmonyLib;
-using HMUI;
-using IPA.Utilities;
+
+using UnityEngine;
 #if WITH_SONG_CORE
 using SongCore;
 #endif
-using System.Linq;
-using TMPro;
-using UnityEngine;
-using UnityEngine.UI;
 
 namespace BeatSaberPlus_GameTweaker.Patches
 {
     internal class SongBrowserDeleteAlias : MonoBehaviour
     {
-
     }
 
     /// <summary>

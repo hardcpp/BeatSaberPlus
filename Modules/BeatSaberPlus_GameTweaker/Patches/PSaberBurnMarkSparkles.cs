@@ -6,13 +6,13 @@ namespace BeatSaberPlus_GameTweaker.Patches
     /// SaberBurnMarkSparkles remover
     /// </summary>
     [HarmonyPatch(typeof(SaberBurnMarkSparkles))]
-    [HarmonyPatch(nameof(SaberBurnMarkSparkles.Start))]
+    [HarmonyPatch(nameof(Start))]
     public class PSaberBurnMarkSparkles : SaberBurnMarkSparkles
     {
         /// <summary>
         /// SaberBurnMarkSparkles instance
         /// </summary>
-        private static SaberBurnMarkSparkles m_SaberBurnMarkSparkles = null;
+        private static SaberBurnMarkSparkles m_SaberBurnMarkSparkles;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////

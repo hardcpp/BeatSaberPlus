@@ -1,4 +1,5 @@
-﻿using HarmonyLib;
+﻿using BeatSaberPlus_GameTweaker.Managers;
+using HarmonyLib;
 
 namespace BeatSaberPlus_GameTweaker.Patches
 {
@@ -6,7 +7,7 @@ namespace BeatSaberPlus_GameTweaker.Patches
     /// Preset replacer
     /// </summary>
     [HarmonyPatch(typeof(MenuLightsManager))]
-    [HarmonyPatch(nameof(MenuLightsManager.SetColorPreset))]
+    [HarmonyPatch(nameof(SetColorPreset))]
     [HarmonyPriority(Priority.First)]
     public class PMenuLightsManager : MenuLightsManager
     {
@@ -15,6 +16,6 @@ namespace BeatSaberPlus_GameTweaker.Patches
         /// </summary>
         /// <param name="preset">Preset data</param>
         internal static void Prefix(ref MenuLightsPresetSO preset)
-            => preset = Managers.CustomMenuLightManager.GetPresetForPatch(preset);
+            => preset = CustomMenuLightManager.GetPresetForPatch(preset);
     }
 }

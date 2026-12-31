@@ -1,7 +1,10 @@
-﻿using ChatPlexMod_ChatIntegrations.Models;
-using CP_SDK.XUI;
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
+using ChatPlexMod_ChatIntegrations.Enums;
+using ChatPlexMod_ChatIntegrations.Events;
+using ChatPlexMod_ChatIntegrations.Interfaces;
+using ChatPlexMod_ChatIntegrations.Models;
+using CP_SDK.XUI;
 using UnityEngine;
 
 namespace ChatPlexMod_ChatIntegrations.Actions
@@ -19,10 +22,10 @@ namespace ChatPlexMod_ChatIntegrations.Actions
     ////////////////////////////////////////////////////////////////////////////
 
     public class Event_ExecuteDummy
-        : Interfaces.IAction<Event_ExecuteDummy, Models.Actions.Event_ExecuteDummy>
+        : IAction<Event_ExecuteDummy, Models.Actions.Event_ExecuteDummy>
     {
-        private XUIDropdown m_Dropdown = null;
-        private XUIToggle   m_Continue = null;
+        private XUIDropdown m_Dropdown;
+        private XUIToggle   m_Continue;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -32,14 +35,15 @@ namespace ChatPlexMod_ChatIntegrations.Actions
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        public override sealed void BuildUI(Transform p_Parent)
+        public sealed override void BuildUI(Transform p_Parent)
         {
-            var l_Events   = ChatIntegrations.Instance.GetEventsByType(typeof(Events.Dummy));
-            var l_Choices  = new List<string>() { "<i>None</i>" };
-            var l_Selected = "<i>None</i>";
-            l_Events.Sort((x, y) => (x.GetTypeName() + x.GenericModel.Name).CompareTo(y.GetTypeName() + y.GenericModel.Name));
+            List<IEventBase> l_Events   = ChatIntegrations.Instance.GetEventsByType(typeof(Dummy));
+            var              l_Choices  = new List<string> { "<i>None</i>" };
+            string           l_Selected = "<i>None</i>";
+            l_Events.Sort((x, y) => (x.GetTypeName() + x.GenericModel.Name).CompareTo(
+                              y.GetTypeName() + y.GenericModel.Name));
 
-            foreach (var l_EventBase in l_Events)
+            foreach (IEventBase l_EventBase in l_Events)
             {
                 if (l_EventBase == Event)
                     continue;
@@ -50,18 +54,18 @@ namespace ChatPlexMod_ChatIntegrations.Actions
                     l_Selected = l_EventBase.GenericModel.Name;
             }
 
-            XUIElements = new IXUIElement[]
+            XUIElements = new[]
             {
                 Templates.SettingsHGroup("Dummy event to execute",
-                    XUIDropdown.Make()
-                    .SetOptions(l_Choices).SetValue(l_Selected).OnValueChanged((_, __) => OnSettingChanged())
-                    .Bind(ref m_Dropdown)
+                                         XUIDropdown.Make()
+                                             .SetOptions(l_Choices).SetValue(l_Selected)
+                                             .OnValueChanged((_, __) => OnSettingChanged())
+                                             .Bind(ref m_Dropdown)
                 ),
-
                 Templates.SettingsHGroup("Continue execution if failed",
-                    XUIToggle.Make()
-                        .SetValue(Model.Continue).OnValueChanged((_) => OnSettingChanged())
-                        .Bind(ref m_Continue)
+                                         XUIToggle.Make()
+                                             .SetValue(Model.Continue).OnValueChanged(_ => OnSettingChanged())
+                                             .Bind(ref m_Continue)
                 )
             };
 
@@ -76,8 +80,8 @@ namespace ChatPlexMod_ChatIntegrations.Actions
             if (m_Dropdown.Element.GetValue() == "<i>None</i>")
                 Model.BaseValue = "";
 
-            var l_SelectedEvent = ChatIntegrations.Instance.GetEventByName(m_Dropdown.Element.GetValue());
-            if (l_SelectedEvent != null && l_SelectedEvent is Events.Dummy)
+            IEventBase l_SelectedEvent = ChatIntegrations.Instance.GetEventByName(m_Dropdown.Element.GetValue());
+            if (l_SelectedEvent != null && l_SelectedEvent is Dummy)
                 Model.BaseValue = l_SelectedEvent.GenericModel.GUID;
             else
             {
@@ -93,13 +97,16 @@ namespace ChatPlexMod_ChatIntegrations.Actions
 
         public override IEnumerator Eval(EventContext p_Context)
         {
-            var l_SelectedEvent = ChatIntegrations.Instance.GetEventByGUID(Model.BaseValue);
-            if (l_SelectedEvent != null && l_SelectedEvent is Events.Dummy)
+            IEventBase l_SelectedEvent = ChatIntegrations.Instance.GetEventByGUID(Model.BaseValue);
+            if (l_SelectedEvent != null && l_SelectedEvent is Dummy)
             {
                 if (Model.Continue)
-                    ChatIntegrations.Instance.ExecuteEvent(l_SelectedEvent, new EventContext() { Type = Interfaces.ETriggerType.Dummy });
+                    ChatIntegrations.Instance.ExecuteEvent(l_SelectedEvent,
+                                                           new EventContext { Type = ETriggerType.Dummy });
                 else
-                    p_Context.HasActionFailed = !ChatIntegrations.Instance.ExecuteEvent(l_SelectedEvent, new EventContext() { Type = Interfaces.ETriggerType.Dummy });
+                    p_Context.HasActionFailed =
+                        !ChatIntegrations.Instance.ExecuteEvent(l_SelectedEvent,
+                                                                new EventContext { Type = ETriggerType.Dummy });
             }
             else
                 p_Context.HasActionFailed = true;
@@ -112,12 +119,12 @@ namespace ChatPlexMod_ChatIntegrations.Actions
     ////////////////////////////////////////////////////////////////////////////
 
     public class Event_Toggle
-        : Interfaces.IAction<Event_Toggle, Models.Actions.Event_Toggle>
+        : IAction<Event_Toggle, Models.Actions.Event_Toggle>
     {
-        private XUIDropdown m_Event         = null;
-        private XUIDropdown m_ChangeType    = null;
+        private XUIDropdown m_Event;
+        private XUIDropdown m_ChangeType;
 
-        private Dictionary<string, string> m_NameToGUID = new Dictionary<string, string>();
+        private readonly Dictionary<string, string> m_NameToGUID = new Dictionary<string, string>();
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -127,18 +134,19 @@ namespace ChatPlexMod_ChatIntegrations.Actions
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        public override sealed void BuildUI(Transform p_Parent)
+        public sealed override void BuildUI(Transform p_Parent)
         {
             m_NameToGUID.Clear();
 
-            var l_Events    = ChatIntegrations.Instance.GetEventsByType(null);
-            var l_Choices   = new List<string>() { "<i>None</i>" };
-            var l_Selected  = "<i>None</i>";
-            l_Events.Sort((x, y) => (x.GetTypeName() + x.GenericModel.Name).CompareTo(y.GetTypeName() + y.GenericModel.Name));
+            List<IEventBase> l_Events   = ChatIntegrations.Instance.GetEventsByType(null);
+            var              l_Choices  = new List<string> { "<i>None</i>" };
+            string           l_Selected = "<i>None</i>";
+            l_Events.Sort((x, y) => (x.GetTypeName() + x.GenericModel.Name).CompareTo(
+                              y.GetTypeName() + y.GenericModel.Name));
 
-            foreach (var l_EventBase in l_Events)
+            foreach (IEventBase l_EventBase in l_Events)
             {
-                var l_Line = BuildLineString(l_EventBase);
+                string l_Line = BuildLineString(l_EventBase);
                 l_Choices.Add(l_Line);
                 m_NameToGUID.Add(l_Line, l_EventBase.GenericModel.GUID);
 
@@ -146,18 +154,19 @@ namespace ChatPlexMod_ChatIntegrations.Actions
                     l_Selected = l_Line;
             }
 
-            XUIElements = new IXUIElement[]
+            XUIElements = new[]
             {
                 Templates.SettingsHGroup("Dummy event to execute",
-                    XUIDropdown.Make()
-                        .SetOptions(l_Choices).SetValue(l_Selected).OnValueChanged((_, __) => OnSettingChanged())
-                        .Bind(ref m_Event)
+                                         XUIDropdown.Make()
+                                             .SetOptions(l_Choices).SetValue(l_Selected)
+                                             .OnValueChanged((_, __) => OnSettingChanged())
+                                             .Bind(ref m_Event)
                 ),
-
                 Templates.SettingsHGroup("Change type",
-                    XUIDropdown.Make()
-                        .SetOptions(Enums.Toggle.S).SetValue(Enums.Toggle.ToStr(Model.ChangeType)).OnValueChanged((_, __) => OnSettingChanged())
-                        .Bind(ref m_ChangeType)
+                                         XUIDropdown.Make()
+                                             .SetOptions(Toggle.S).SetValue(Toggle.ToStr(Model.ChangeType))
+                                             .OnValueChanged((_, __) => OnSettingChanged())
+                                             .Bind(ref m_ChangeType)
                 )
             };
 
@@ -172,7 +181,7 @@ namespace ChatPlexMod_ChatIntegrations.Actions
             if (m_Event.Element.GetValue() == "<i>None</i>")
                 Model.BaseValue = "";
 
-            if (m_NameToGUID.TryGetValue(m_Event.Element.GetValue(), out var l_SelectedGUID))
+            if (m_NameToGUID.TryGetValue(m_Event.Element.GetValue(), out string l_SelectedGUID))
                 Model.BaseValue = l_SelectedGUID;
             else
             {
@@ -180,7 +189,7 @@ namespace ChatPlexMod_ChatIntegrations.Actions
                 m_Event.SetValue("<i>None</i>", false);
             }
 
-            Model.ChangeType = Enums.Toggle.ToInt(m_ChangeType.Element.GetValue());
+            Model.ChangeType = Toggle.ToInt(m_ChangeType.Element.GetValue());
         }
 
         ////////////////////////////////////////////////////////////////////////////
@@ -188,12 +197,14 @@ namespace ChatPlexMod_ChatIntegrations.Actions
 
         public override IEnumerator Eval(EventContext p_Context)
         {
-            var l_SelectedEvent = string.IsNullOrEmpty(Model.BaseValue) ? null : ChatIntegrations.Instance.GetEventByGUID(Model.BaseValue);
+            IEventBase l_SelectedEvent = string.IsNullOrEmpty(Model.BaseValue)
+                ? null
+                : ChatIntegrations.Instance.GetEventByGUID(Model.BaseValue);
             if (l_SelectedEvent != null)
             {
-                if (Model.ChangeType == (int)Enums.Toggle.E.Toggle
-                    || (Model.ChangeType == (int)Enums.Toggle.E.Enable && !l_SelectedEvent.IsEnabled)
-                    || (Model.ChangeType == (int)Enums.Toggle.E.Disable && l_SelectedEvent.IsEnabled))
+                if (Model.ChangeType == (int)Toggle.E.Toggle
+                 || (Model.ChangeType == (int)Toggle.E.Enable  && !l_SelectedEvent.IsEnabled)
+                 || (Model.ChangeType == (int)Toggle.E.Disable && l_SelectedEvent.IsEnabled))
                     ChatIntegrations.Instance.ToggleEvent(l_SelectedEvent);
             }
 
@@ -203,7 +214,7 @@ namespace ChatPlexMod_ChatIntegrations.Actions
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        private string BuildLineString(Interfaces.IEventBase p_Event)
+        private string BuildLineString(IEventBase p_Event)
             => $"<b><color=yellow>[{p_Event.GetTypeName()}]</color> {p_Event.GenericModel.Name}</b>";
     }
 }

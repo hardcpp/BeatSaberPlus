@@ -1,4 +1,5 @@
-﻿using CP_SDK.XUI;
+﻿using CP_SDK.UI;
+using CP_SDK.XUI;
 using UnityEngine.UI;
 
 namespace BeatSaberPlus_ChatRequest.UI
@@ -6,10 +7,10 @@ namespace BeatSaberPlus_ChatRequest.UI
     /// <summary>
     /// Manager left window
     /// </summary>
-    internal sealed class ManagerLeftView : CP_SDK.UI.ViewController<ManagerLeftView>
+    internal sealed class ManagerLeftView : ViewController<ManagerLeftView>
     {
-        private XUIPrimaryButton    m_SafeModeButton;
-        private XUISecondaryButton  m_QueueButton;
+        private XUISecondaryButton m_QueueButton;
+        private XUIPrimaryButton   m_SafeModeButton;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -17,44 +18,40 @@ namespace BeatSaberPlus_ChatRequest.UI
         /// <summary>
         /// On view creation
         /// </summary>
-        protected override sealed void OnViewCreation()
+        protected override void OnViewCreation()
         {
             Templates.FullRectLayout(
-                Templates.TitleBar("Tools"),
-
-                XUIVLayout.Make(
-                    XUIPrimaryButton.Make("Select random",      OnRandomButton),
-
-                    XUIVSpacer.Make(5f),
-
-                    XUIPrimaryButton.Make("ENABLE SAFE MODE",   OnSafeModeButton).Bind(ref m_SafeModeButton),
-                    XUIPrimaryButton.Make("Clear queue",        OnClearQueueButton),
-                    XUIPrimaryButton.Make("Reset blocklist",    OnResetBlocklistButton),
-
-                    XUIVSpacer.Make(5f),
-
-                    XUISecondaryButton.Make("Close queue",      OnQueueButton).Bind(ref m_QueueButton)
+                    Templates.TitleBar("Tools"),
+                    XUIVLayout.Make(
+                            XUIPrimaryButton.Make("Select random", OnRandomButton),
+                            XUIVSpacer.Make(5f),
+                            XUIPrimaryButton.Make("ENABLE SAFE MODE", OnSafeModeButton).Bind(ref m_SafeModeButton),
+                            XUIPrimaryButton.Make("Clear queue",      OnClearQueueButton),
+                            XUIPrimaryButton.Make("Reset blocklist",  OnResetBlocklistButton),
+                            XUIVSpacer.Make(5f),
+                            XUISecondaryButton.Make("Close queue", OnQueueButton).Bind(ref m_QueueButton)
+                        )
+                        .SetWidth(60f)
+                        .SetPadding(0)
+                        .ForEachDirect<XUIPrimaryButton>(y =>
+                        {
+                            y.SetHeight(8f);
+                            y.OnReady(x => x.CSizeFitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained);
+                        })
+                        .ForEachDirect<XUISecondaryButton>(y =>
+                        {
+                            y.SetHeight(8f);
+                            y.OnReady(x => x.CSizeFitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained);
+                        })
                 )
-                .SetWidth(60f)
-                .SetPadding(0)
-                .ForEachDirect<XUIPrimaryButton>(y =>
-                {
-                    y.SetHeight(8f);
-                    y.OnReady((x) => x.CSizeFitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained);
-                })
-                .ForEachDirect<XUISecondaryButton>(y =>
-                {
-                    y.SetHeight(8f);
-                    y.OnReady((x) => x.CSizeFitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained);
-                })
-            )
-            .SetBackground(true, null, true)
-            .BuildUI(transform);
+                .SetBackground(true, null, true)
+                .BuildUI(transform);
         }
+
         /// <summary>
         /// On view activation
         /// </summary>
-        protected override sealed void OnViewActivation()
+        protected override void OnViewActivation()
         {
             UpdateSafeMode();
             UpdateQueueStatus();
@@ -73,6 +70,7 @@ namespace BeatSaberPlus_ChatRequest.UI
             else
                 m_SafeModeButton?.SetText("ENABLE SAFE MODE");
         }
+
         /// <summary>
         /// Update queue status
         /// </summary>
@@ -103,7 +101,7 @@ namespace BeatSaberPlus_ChatRequest.UI
         {
             if (CRConfig.Instance.SafeMode2)
             {
-                ShowConfirmationModal("<color=yellow><b>Do you really want to disable safe mode?", (p_Confirm) =>
+                ShowConfirmationModal("<color=yellow><b>Do you really want to disable safe mode?", p_Confirm =>
                 {
                     if (!p_Confirm)
                         return;
@@ -115,23 +113,26 @@ namespace BeatSaberPlus_ChatRequest.UI
             }
             else
             {
-                ShowConfirmationModal("<color=yellow><b>Do you really want to enable safe mode?\nThis will hide all song name & uploader in chat.", (p_Confirm) =>
-                {
-                    if (!p_Confirm)
-                        return;
+                ShowConfirmationModal(
+                    "<color=yellow><b>Do you really want to enable safe mode?\nThis will hide all song name & uploader in chat.",
+                    p_Confirm =>
+                    {
+                        if (!p_Confirm)
+                            return;
 
-                    CRConfig.Instance.SafeMode2 = true;
-                    CRConfig.Instance.Save();
-                    UpdateSafeMode();
-                });
+                        CRConfig.Instance.SafeMode2 = true;
+                        CRConfig.Instance.Save();
+                        UpdateSafeMode();
+                    });
             }
         }
+
         /// <summary>
         /// Clear queue button
         /// </summary>
         private void OnClearQueueButton()
         {
-            ShowConfirmationModal("<color=yellow><b>Do you really want to clear your queue?", (p_Confirm) =>
+            ShowConfirmationModal("<color=yellow><b>Do you really want to clear your queue?", p_Confirm =>
             {
                 if (!p_Confirm)
                     return;
@@ -139,12 +140,13 @@ namespace BeatSaberPlus_ChatRequest.UI
                 ChatRequest.Instance.ClearSongEntryQueue();
             });
         }
+
         /// <summary>
         /// Reset the blocklist button
         /// </summary>
         private void OnResetBlocklistButton()
         {
-            ShowConfirmationModal("<color=yellow><b>Do you really want to reset your blocklist?", (p_Confirm) =>
+            ShowConfirmationModal("<color=yellow><b>Do you really want to reset your blocklist?", p_Confirm =>
             {
                 if (!p_Confirm)
                     return;

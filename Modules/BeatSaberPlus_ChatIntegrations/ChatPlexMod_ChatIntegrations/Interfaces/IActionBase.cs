@@ -1,5 +1,6 @@
-﻿using Newtonsoft.Json.Linq;
-using System.Collections;
+﻿using System.Collections;
+using ChatPlexMod_ChatIntegrations.Models;
+using Newtonsoft.Json.Linq;
 using UnityEngine;
 
 namespace ChatPlexMod_ChatIntegrations.Interfaces
@@ -9,9 +10,9 @@ namespace ChatPlexMod_ChatIntegrations.Interfaces
     /// </summary>
     public abstract class IActionBase : IUIConfigurable
     {
-        public          IEventBase  Event       { get; set; }
-        public abstract string      Description { get; }
-        public abstract bool        IsEnabled   { get; set; }
+        public          IEventBase Event       { get; set; }
+        public abstract string     Description { get; }
+        public abstract bool       IsEnabled   { get; set; }
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -21,11 +22,13 @@ namespace ChatPlexMod_ChatIntegrations.Interfaces
         /// </summary>
         /// <returns></returns>
         public abstract string GetTypeName();
+
         /// <summary>
         /// Serialize
         /// </summary>
         /// <returns></returns>
         public abstract JObject Serialize();
+
         /// <summary>
         /// Unserialize
         /// </summary>
@@ -48,6 +51,6 @@ namespace ChatPlexMod_ChatIntegrations.Interfaces
         /// Handle
         /// </summary>
         /// <param name="p_Context">Event context</param>
-        public abstract IEnumerator Eval(Models.EventContext p_Context);
+        public abstract IEnumerator Eval(EventContext p_Context);
     }
 }

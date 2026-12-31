@@ -9,6 +9,7 @@ namespace ChatPlexMod_ChatIntegrations.Models.Events
     {
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         internal string CommandGUID = "";
+
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         internal string CommandName = "";
     }

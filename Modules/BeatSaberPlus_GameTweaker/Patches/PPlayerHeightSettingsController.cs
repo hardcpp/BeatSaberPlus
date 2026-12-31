@@ -7,7 +7,7 @@ namespace BeatSaberPlus_GameTweaker.Patches
     /// PlayerHeightSettingsController remover
     /// </summary>
     [HarmonyPatch(typeof(PlayerHeightSettingsController))]
-    [HarmonyPatch(nameof(PlayerHeightSettingsController.RefreshUI))]
+    [HarmonyPatch(nameof(RefreshUI))]
     public class PPlayerHeightSettingsController : PlayerHeightSettingsController
     {
         /// <summary>

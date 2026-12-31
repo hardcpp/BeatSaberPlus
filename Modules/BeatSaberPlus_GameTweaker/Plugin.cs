@@ -1,6 +1,8 @@
-﻿using HarmonyLib;
-using IPA;
+﻿using System;
 using System.Reflection;
+using CP_SDK.Logging;
+using HarmonyLib;
+using IPA;
 
 namespace BeatSaberPlus_GameTweaker
 {
@@ -27,14 +29,15 @@ namespace BeatSaberPlus_GameTweaker
         ////////////////////////////////////////////////////////////////////////////
 
         /// <summary>
-        /// Called when the plugin is first loaded by IPA (either when the game starts or when the plugin is enabled if it starts disabled).
+        /// Called when the plugin is first loaded by IPA (either when the game starts or when the plugin is enabled if it starts
+        /// disabled).
         /// </summary>
         /// <param name="p_Logger">Logger instance</param>
         [Init]
         public Plugin(IPA.Logging.Logger p_Logger)
         {
             /// Setup logger
-            Logger.Instance = new CP_SDK.Logging.IPALogger(p_Logger);
+            Logger.Instance = new IPALogger(p_Logger);
         }
 
         ////////////////////////////////////////////////////////////////////////////
@@ -51,20 +54,21 @@ namespace BeatSaberPlus_GameTweaker
                 m_Harmony = new Harmony(HarmonyID);
                 m_Harmony.PatchAll(Assembly.GetExecutingAssembly());
             }
-            catch (System.Exception exception)
+            catch (Exception exception)
             {
                 Logger.Instance.Error("[Plugin.OnApplicationStart] Error:");
                 Logger.Instance.Error(exception);
             }
         }
+
         [OnExit]
-        public void OnApplicationQuit() 
+        public void OnApplicationQuit()
         {
             try
             {
                 m_Harmony.UnpatchSelf();
             }
-            catch (System.Exception exception)
+            catch (Exception exception)
             {
                 Logger.Instance.Error("[Plugin.OnApplicationQuit] Error:");
                 Logger.Instance.Error(exception);
