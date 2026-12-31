@@ -7,7 +7,7 @@
         <PluginId>BeatSaberPlus_NoteTweaker</PluginId>
         <PluginName>BeatSaberPlus_NoteTweaker</PluginName>
         <Authors>HardCPP</Authors>
-        <Version>6.4.5</Version>
+        <Version>6.5.0</Version>
         <GameVersion>1.47.0</GameVersion>
         <Description>.</Description>
         <!--<PluginIcon></PluginIcon>-->
@@ -19,7 +19,7 @@
     <!-- Plugin Dependencies -->
     <ItemGroup>
         <DependsOn Include="BSIPA" Version="^4.3.0"/>
-        <DependsOn Include="ChatPlexSDK_BS" Version="^6.4.5"/>
+        <DependsOn Include="ChatPlexSDK_BS" Version="^6.5.0"/>
     </ItemGroup>
 
     <!-- Plugin Load Order & Conflicts -->
