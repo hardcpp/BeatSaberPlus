@@ -7,9 +7,9 @@ namespace BeatSaberPlus_ChatRequest.Models
     /// </summary>
     public class RequesterRateLimit
     {
-        public int      CurrentRequestCount;
-        public int      RequestMaxCount;
-        public string   RequestLimitType;
+        public int    CurrentRequestCount;
+        public int    RequestMaxCount;
+        public string RequestLimitType;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -21,8 +21,8 @@ namespace BeatSaberPlus_ChatRequest.Models
         /// <param name="requestLimitType">Type</param>
         public RequesterRateLimit(int requestMaxCount, string requestLimitType)
         {
-            RequestMaxCount     = requestMaxCount;
-            RequestLimitType    = requestLimitType;
+            RequestMaxCount  = requestMaxCount;
+            RequestLimitType = requestLimitType;
         }
 
         ////////////////////////////////////////////////////////////////////////////
@@ -35,8 +35,8 @@ namespace BeatSaberPlus_ChatRequest.Models
         /// <param name="requestLimitType">New type</param>
         public void SetNewRateLimit(int requestMaxCount, string requestLimitType)
         {
-            RequestMaxCount     = requestMaxCount;
-            RequestLimitType    = requestLimitType;
+            RequestMaxCount  = requestMaxCount;
+            RequestLimitType = requestLimitType;
         }
 
         ////////////////////////////////////////////////////////////////////////////

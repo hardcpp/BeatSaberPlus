@@ -1,5 +1,5 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-    <Import Project="$(MSBuildProjectFile).user" Condition="Exists('$(MSBuildProjectFile).user')"/>
+    <Import Project="$(MSBuildProjectFile).user" Condition="'$(BeatSaberDir)' == '' and Exists('$(MSBuildProjectFile).user')"/>
     <PropertyGroup>
         <ProjectGuid>{193F6510-339A-472A-B5E2-9739A3567384}</ProjectGuid>
         <OutputType>Library</OutputType>
@@ -100,7 +100,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\..\ChatPlexSDK_BS\ChatPlexSDK_BS.csproj">
+        <ProjectReference Include="..\..\ChatPlexSDK-BS\ChatPlexSDK_BS.csproj">
             <Project>{84972bac-4faf-4da8-92ed-e3a735af0e92}</Project>
             <Name>ChatPlexSDK_BS</Name>
         </ProjectReference>

@@ -1,7 +1,9 @@
-﻿using Newtonsoft.Json.Linq;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using ChatPlexMod_ChatIntegrations.Models;
+using CP_SDK.Misc;
+using Newtonsoft.Json.Linq;
 
 namespace ChatPlexMod_ChatIntegrations.Interfaces
 {
@@ -10,25 +12,31 @@ namespace ChatPlexMod_ChatIntegrations.Interfaces
     /// </summary>
     public abstract class IEvent<t_Event, t_Model> : IEventBase
         where t_Event : IEvent<t_Event, t_Model>, new()
-        where t_Model : Models.Event, new()
+        where t_Model : Event, new()
     {
-        public override sealed Models.Event GenericModel    => Model;
-        public override sealed bool         IsEnabled       { get => Model.Enabled; set { Model.Enabled = value; } }
+        public sealed override Event GenericModel => Model;
+
+        public sealed override bool IsEnabled
+        {
+            get => Model.Enabled;
+            set => Model.Enabled = value;
+        }
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        public t_Model Model { get; protected set; } = new t_Model() {
-            GUID            = Guid.NewGuid().ToString(),
-            Enabled         = true,
-            CreationDate    = CP_SDK.Misc.Time.UnixTimeNow()
+        public t_Model Model { get; protected set; } = new t_Model
+        {
+            GUID         = Guid.NewGuid().ToString(),
+            Enabled      = true,
+            CreationDate = Time.UnixTimeNow()
         };
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        private static List<string> m_CustomAvailableConditions = new List<string>();
-        private static List<string> m_CustomAvailableActions    = new List<string>();
+        private static readonly List<string> m_CustomAvailableConditions = new List<string>();
+        private static readonly List<string> m_CustomAvailableActions    = new List<string>();
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -48,18 +56,23 @@ namespace ChatPlexMod_ChatIntegrations.Interfaces
         /// <param name="p_Name">Name</param>
         /// <param name="p_Func">Create func</param>
         /// <param name="p_SilentFail">Should fail silently</param>
-        public static void RegisterCustomCondition(string p_Name, Func<IConditionBase> p_Func, bool p_SilentFail = false)
+        public static void RegisterCustomCondition(
+            string               p_Name,
+            Func<IConditionBase> p_Func,
+            bool                 p_SilentFail = false)
         {
             if (m_CustomAvailableConditions.Contains(p_Name))
             {
                 if (!p_SilentFail)
-                    Logger.Instance.Error($"[ChatPlexMod_ChatIntegrations.Interfaces][IEvent<{typeof(t_Event).Name}, {typeof(t_Model).Name}>.RegisterCustomCondition] Type \"{p_Name}\" already registered");
+                    Logger.Instance.Error(
+                        $"[ChatPlexMod_ChatIntegrations.Interfaces][IEvent<{typeof(t_Event).Name}, {typeof(t_Model).Name}>.RegisterCustomCondition] Type \"{p_Name}\" already registered");
                 return;
             }
 
             m_CustomAvailableConditions.Add(p_Name);
             ChatIntegrations.RegisterConditionType(p_Name, p_Func, p_SilentFail, true);
         }
+
         /// <summary>
         /// Register custom action
         /// </summary>
@@ -71,7 +84,8 @@ namespace ChatPlexMod_ChatIntegrations.Interfaces
             if (m_CustomAvailableActions.Contains(p_Name))
             {
                 if (!p_SilentFail)
-                    Logger.Instance.Error($"[ChatPlexMod_ChatIntegrations.Interfaces][IEvent<{typeof(t_Event).Name}, {typeof(t_Model).Name}>.RegisterCustomAction] Type \"{p_Name}\" already registered");
+                    Logger.Instance.Error(
+                        $"[ChatPlexMod_ChatIntegrations.Interfaces][IEvent<{typeof(t_Event).Name}, {typeof(t_Model).Name}>.RegisterCustomAction] Type \"{p_Name}\" already registered");
                 return;
             }
 
@@ -84,6 +98,7 @@ namespace ChatPlexMod_ChatIntegrations.Interfaces
 
         protected IReadOnlyList<string> GetCustomConditionTypes()
             => m_CustomAvailableConditions.AsReadOnly();
+
         protected IReadOnlyList<string> GetCustomActionTypes()
             => m_CustomAvailableActions.AsReadOnly();
 
@@ -94,24 +109,26 @@ namespace ChatPlexMod_ChatIntegrations.Interfaces
         /// Serialize
         /// </summary>
         /// <returns></returns>
-        public override sealed JObject Serialize()
+        public sealed override JObject Serialize()
         {
             Model.Type = GetTypeName();
 
-            return new JObject() {
-                ["Type"]            = GetTypeName(),
-                ["Event"]           = JObject.FromObject(Model),
-                ["Conditions"]      = JArray.FromObject(Conditions.Select(x => x.Serialize()).ToArray()),
-                ["Actions"]         = JArray.FromObject(OnSuccessActions.Select(x => x.Serialize()).ToArray()),
-                ["OnFailActions"]   = JArray.FromObject(OnFailActions.Select(x => x.Serialize()).ToArray())
+            return new JObject
+            {
+                ["Type"]          = GetTypeName(),
+                ["Event"]         = JObject.FromObject(Model),
+                ["Conditions"]    = JArray.FromObject(Conditions.Select(x => x.Serialize()).ToArray()),
+                ["Actions"]       = JArray.FromObject(OnSuccessActions.Select(x => x.Serialize()).ToArray()),
+                ["OnFailActions"] = JArray.FromObject(OnFailActions.Select(x => x.Serialize()).ToArray())
             };
         }
+
         /// <summary>
         /// Unserialize
         /// </summary>
         /// <param name="p_Serialized"></param>
         /// <param name="p_Error">Error output</param>
-        public override sealed bool Unserialize(JObject p_Serialized, out string p_Error)
+        public sealed override bool Unserialize(JObject p_Serialized, out string p_Error)
         {
             if (!p_Serialized.ContainsKey("Event") || !p_Serialized.ContainsKey("Conditions"))
             {
@@ -125,7 +142,8 @@ namespace ChatPlexMod_ChatIntegrations.Interfaces
                 return false;
             }
 
-            p_Serialized["Event"]["Type"] = ChatIntegrations.GetPatchedTypeName(p_Serialized["Event"]["Type"].Value<string>());
+            p_Serialized["Event"]["Type"] =
+                ChatIntegrations.GetPatchedTypeName(p_Serialized["Event"]["Type"].Value<string>());
             if (p_Serialized["Event"]["Type"].Value<string>() != GetTypeName())
             {
                 p_Error = "Invalid event format for type " + GetTypeName();
@@ -142,15 +160,17 @@ namespace ChatPlexMod_ChatIntegrations.Interfaces
                     if (!l_SerializedCondition.ContainsKey("Type"))
                         continue;
 
-                    var l_ConditionType = ChatIntegrations.GetPatchedTypeName(l_SerializedCondition["Type"].Value<string>());
+                    string l_ConditionType =
+                        ChatIntegrations.GetPatchedTypeName(l_SerializedCondition["Type"].Value<string>());
                     l_SerializedCondition["Type"] = l_ConditionType;
 
                     /// Create instance
-                    var l_NewCondition = ChatIntegrations.CreateCondition(l_ConditionType);
+                    IConditionBase l_NewCondition = ChatIntegrations.CreateCondition(l_ConditionType);
                     if (l_NewCondition == null)
                     {
                         /// Todo backup this condition to avoid loss
-                        Logger.Instance?.Error($"[ChatPlexMod_ChatIntegrations.Interfaces][IEvent.Unserialize] Missing condition type \"{l_ConditionType}\"");
+                        Logger.Instance?.Error(
+                            $"[ChatPlexMod_ChatIntegrations.Interfaces][IEvent.Unserialize] Missing condition type \"{l_ConditionType}\"");
                         continue;
                     }
 
@@ -160,7 +180,8 @@ namespace ChatPlexMod_ChatIntegrations.Interfaces
                     if (!l_NewCondition.Unserialize(l_SerializedCondition))
                     {
                         /// Todo backup this condition to avoid loss
-                        Logger.Instance?.Error($"[ChatPlexMod_ChatIntegrations.Interfaces][IEvent.Unserialize] Failed to unserialize condition\n\"{l_ConditionType.ToString()}\"");
+                        Logger.Instance?.Error(
+                            $"[ChatPlexMod_ChatIntegrations.Interfaces][IEvent.Unserialize] Failed to unserialize condition\n\"{l_ConditionType}\"");
                         continue;
                     }
 
@@ -176,15 +197,17 @@ namespace ChatPlexMod_ChatIntegrations.Interfaces
                     if (!l_SerializedOnSuccessAction.ContainsKey("Type"))
                         continue;
 
-                    var l_OnSuccessActionType = ChatIntegrations.GetPatchedTypeName(l_SerializedOnSuccessAction["Type"].Value<string>());
+                    string l_OnSuccessActionType =
+                        ChatIntegrations.GetPatchedTypeName(l_SerializedOnSuccessAction["Type"].Value<string>());
                     l_SerializedOnSuccessAction["Type"] = l_OnSuccessActionType;
 
                     /// Create instance
-                    var l_NewOnSuccessAction = ChatIntegrations.CreateAction(l_OnSuccessActionType);
+                    IActionBase l_NewOnSuccessAction = ChatIntegrations.CreateAction(l_OnSuccessActionType);
                     if (l_NewOnSuccessAction == null)
                     {
                         /// Todo backup this action to avoid loss
-                        Logger.Instance?.Error($"[ChatPlexMod_ChatIntegrations.Interfaces][IEvent.Unserialize] Missing action type \"{l_OnSuccessActionType}\"");
+                        Logger.Instance?.Error(
+                            $"[ChatPlexMod_ChatIntegrations.Interfaces][IEvent.Unserialize] Missing action type \"{l_OnSuccessActionType}\"");
                         continue;
                     }
 
@@ -194,7 +217,8 @@ namespace ChatPlexMod_ChatIntegrations.Interfaces
                     if (!l_NewOnSuccessAction.Unserialize(l_SerializedOnSuccessAction))
                     {
                         /// Todo backup this event to avoid loss
-                        Logger.Instance?.Error($"[ChatPlexMod_ChatIntegrations.Interfaces][IEvent.Unserialize] Failed to unserialize action\n\"{l_OnSuccessActionType.ToString()}\"");
+                        Logger.Instance?.Error(
+                            $"[ChatPlexMod_ChatIntegrations.Interfaces][IEvent.Unserialize] Failed to unserialize action\n\"{l_OnSuccessActionType}\"");
                         continue;
                     }
 
@@ -210,15 +234,17 @@ namespace ChatPlexMod_ChatIntegrations.Interfaces
                     if (!l_SerializedOnFailAction.ContainsKey("Type"))
                         continue;
 
-                    var l_OnFailActionType = ChatIntegrations.GetPatchedTypeName(l_SerializedOnFailAction["Type"].Value<string>());
+                    string l_OnFailActionType =
+                        ChatIntegrations.GetPatchedTypeName(l_SerializedOnFailAction["Type"].Value<string>());
                     l_SerializedOnFailAction["Type"] = l_OnFailActionType;
 
                     /// Create instance
-                    var l_NewOnFailAction = ChatIntegrations.CreateAction(l_OnFailActionType);
+                    IActionBase l_NewOnFailAction = ChatIntegrations.CreateAction(l_OnFailActionType);
                     if (l_NewOnFailAction == null)
                     {
                         /// Todo backup this action to avoid loss
-                        Logger.Instance?.Error($"[ChatPlexMod_ChatIntegrations.Interfaces][IEvent.Unserialize] Missing action type \"{l_OnFailActionType}\"");
+                        Logger.Instance?.Error(
+                            $"[ChatPlexMod_ChatIntegrations.Interfaces][IEvent.Unserialize] Missing action type \"{l_OnFailActionType}\"");
                         continue;
                     }
 
@@ -228,7 +254,8 @@ namespace ChatPlexMod_ChatIntegrations.Interfaces
                     if (!l_NewOnFailAction.Unserialize(l_SerializedOnFailAction))
                     {
                         /// Todo backup this event to avoid loss
-                        Logger.Instance?.Error($"[ChatPlexMod_ChatIntegrations.Interfaces][IEvent.Unserialize] Failed to unserialize action\n\"{l_OnFailActionType.ToString()}\"");
+                        Logger.Instance?.Error(
+                            $"[ChatPlexMod_ChatIntegrations.Interfaces][IEvent.Unserialize] Failed to unserialize action\n\"{l_OnFailActionType}\"");
                         continue;
                     }
 

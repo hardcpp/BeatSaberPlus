@@ -1,11 +1,14 @@
-﻿namespace ChatPlexMod_ChatIntegrations.UI.Data
+﻿using ChatPlexMod_ChatIntegrations.Interfaces;
+using CP_SDK.UI.Data;
+
+namespace ChatPlexMod_ChatIntegrations.UI.Data
 {
     /// <summary>
     /// Action list item
     /// </summary>
-    internal class ActionListItem : CP_SDK.UI.Data.IListItem
+    internal class ActionListItem : IListItem
     {
-        public Interfaces.IActionBase Action;
+        public IActionBase Action;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -14,7 +17,7 @@
         /// Constructor
         /// </summary>
         /// <param name="p_Action">Action</param>
-        public ActionListItem(Interfaces.IActionBase p_Action)
+        public ActionListItem(IActionBase p_Action)
         {
             Action = p_Action;
         }
@@ -26,10 +29,13 @@
         /// On show
         /// </summary>
         public override void OnShow() => Refresh();
+
         /// <summary>
         /// On hide
         /// </summary>
-        public override void OnHide() { }
+        public override void OnHide()
+        {
+        }
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -39,10 +45,12 @@
         /// </summary>
         public void Refresh()
         {
-            if (Cell == null || !(Cell is CP_SDK.UI.Data.TextListCell l_TextListCell))
+            if (Cell == null || !(Cell is TextListCell l_TextListCell))
                 return;
 
-            var l_Text = "<align=\"left\">" + (Action.IsEnabled ? "<color=yellow>" + Action.GetTypeName().Replace("_", "::</color><b>") : "<alpha=#70>" + Action.GetTypeName().Replace("_", "::"));
+            string l_Text = "<align=\"left\">" + (Action.IsEnabled
+                ? "<color=yellow>" + Action.GetTypeName().Replace("_", "::</color><b>")
+                : "<alpha=#70>"    + Action.GetTypeName().Replace("_", "::"));
             l_TextListCell.Text.SetText(l_Text);
         }
     }

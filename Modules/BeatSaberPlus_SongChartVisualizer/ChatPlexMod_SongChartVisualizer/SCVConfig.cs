@@ -1,4 +1,6 @@
-﻿using Newtonsoft.Json;
+﻿using CP_SDK;
+using CP_SDK.Config;
+using Newtonsoft.Json;
 using UnityEngine;
 
 namespace ChatPlexMod_SongChartVisualizer
@@ -6,25 +8,25 @@ namespace ChatPlexMod_SongChartVisualizer
     /// <summary>
     /// Config class
     /// </summary>
-    internal class SCVConfig : CP_SDK.Config.JsonConfig<SCVConfig>
+    internal class SCVConfig : JsonConfig<SCVConfig>
     {
-        [JsonProperty] internal bool Enabled = false;
+        [JsonProperty] internal bool Enabled;
 
         [JsonProperty] internal bool AlignWithFloor             = true;
         [JsonProperty] internal bool ShowLockIcon               = true;
         [JsonProperty] internal bool FollowEnvironementRotation = true;
-        [JsonProperty] internal bool ShowNPSLegend              = false;
+        [JsonProperty] internal bool ShowNPSLegend;
 
-        [JsonProperty] internal Color BackgroundColor   = new Color(0.00f, 0.00f, 0.00f, 0.50f);
-        [JsonProperty] internal Color CursorColor       = new Color(1.00f, 0.03f, 0.00f, 1.00f);
-        [JsonProperty] internal Color LineColor         = new Color(0.00f, 0.85f, 0.91f, 0.50f);
-        [JsonProperty] internal Color LegendColor       = new Color(0.37f, 0.10f, 0.86f, 1.00f);
-        [JsonProperty] internal Color DashLineColor     = new Color(0.37f, 0.10f, 0.86f, 0.20f);
+        [JsonProperty] internal Color BackgroundColor = new Color(0.00f, 0.00f, 0.00f, 0.50f);
+        [JsonProperty] internal Color CursorColor     = new Color(1.00f, 0.03f, 0.00f, 1.00f);
+        [JsonProperty] internal Color LineColor       = new Color(0.00f, 0.85f, 0.91f, 0.50f);
+        [JsonProperty] internal Color LegendColor     = new Color(0.37f, 0.10f, 0.86f, 1.00f);
+        [JsonProperty] internal Color DashLineColor   = new Color(0.37f, 0.10f, 0.86f, 0.20f);
 
-        [JsonProperty] internal Vector3 ChartStandardPosition = new Vector3(  0.0f, -0.4f, 2.25f);
-        [JsonProperty] internal Vector3 ChartStandardRotation = new Vector3( 35.0f,  0.0f, 0.00f);
+        [JsonProperty] internal Vector3 ChartStandardPosition = new Vector3(0.0f,  -0.4f, 2.25f);
+        [JsonProperty] internal Vector3 ChartStandardRotation = new Vector3(35.0f, 0.0f,  0.00f);
 
-        [JsonProperty] internal Vector3 ChartRotatingPosition = new Vector3(  0.0f, 3.50f, 3.00f);
+        [JsonProperty] internal Vector3 ChartRotatingPosition = new Vector3(0.0f,   3.50f, 3.00f);
         [JsonProperty] internal Vector3 ChartRotatingRotation = new Vector3(-30.0f, 0.00f, 0.00f);
 
         ////////////////////////////////////////////////////////////////////////////
@@ -35,7 +37,7 @@ namespace ChatPlexMod_SongChartVisualizer
         /// </summary>
         /// <returns></returns>
         public override string GetRelativePath()
-            => $"{CP_SDK.ChatPlexSDK.ProductName}Plus/SongChartVisualizer/Config";
+            => $"{ChatPlexSDK.ProductName}Plus/SongChartVisualizer/Config";
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -46,7 +48,6 @@ namespace ChatPlexMod_SongChartVisualizer
         /// <param name="p_OnCreation">On creation</param>
         protected override void OnInit(bool p_OnCreation)
         {
-
         }
 
         ////////////////////////////////////////////////////////////////////////////
@@ -57,10 +58,10 @@ namespace ChatPlexMod_SongChartVisualizer
         /// </summary>
         internal void ResetPosition()
         {
-            ChartStandardPosition = new Vector3(0f, -0.4f, 2.25f);
-            ChartStandardRotation = new Vector3(35f, 0.0f, 0.00f);
+            ChartStandardPosition = new Vector3(0f,  -0.4f, 2.25f);
+            ChartStandardRotation = new Vector3(35f, 0.0f,  0.00f);
 
-            ChartRotatingPosition = new Vector3(0f, 3.50f, 3.00f);
+            ChartRotatingPosition = new Vector3(0f,   3.50f, 3.00f);
             ChartRotatingRotation = new Vector3(-30f, 0.00f, 0.00f);
         }
     }

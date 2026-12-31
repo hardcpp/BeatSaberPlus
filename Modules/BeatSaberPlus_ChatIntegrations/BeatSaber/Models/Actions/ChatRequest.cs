@@ -1,18 +1,24 @@
-﻿using Newtonsoft.Json;
+﻿using BeatSaberPlus_ChatIntegrations.BeatSaber.Enums;
+using ChatPlexMod_ChatIntegrations.Models;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 
 namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Models.Actions
 {
-    public class ChatRequest_AddToQueue : ChatPlexMod_ChatIntegrations.Models.Action
+    public class ChatRequest_AddToQueue : Action
     {
-        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include), JsonConverter(typeof(StringEnumConverter))]
-        public Enums.ValueSource.E ValueSource = Enums.ValueSource.E.User;
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)] [JsonConverter(typeof(StringEnumConverter))]
+        public ValueSource.E ValueSource = Enums.ValueSource.E.User;
+
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public string TitlePrefix = "[ChatIntegrations]";
+
         [JsonProperty]
-        public bool AsModerator = false;
+        public bool AsModerator;
+
         [JsonProperty]
-        public bool AddToTop = false;
+        public bool AddToTop;
+
         [JsonProperty]
         public bool SendChatMessage = true;
     }
@@ -20,9 +26,9 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Models.Actions
     ////////////////////////////////////////////////////////////////////////////
     ////////////////////////////////////////////////////////////////////////////
 
-    public class ChatRequest_ToggleQueue : ChatPlexMod_ChatIntegrations.Models.Action
+    public class ChatRequest_ToggleQueue : Action
     {
-        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include), JsonConverter(typeof(StringEnumConverter))]
-        public Enums.EChatRequestQueueToggle.E ChangeType = Enums.EChatRequestQueueToggle.E.Toggle;
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)] [JsonConverter(typeof(StringEnumConverter))]
+        public EChatRequestQueueToggle.E ChangeType = EChatRequestQueueToggle.E.Toggle;
     }
 }

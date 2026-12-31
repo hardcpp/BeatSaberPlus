@@ -6,7 +6,7 @@ namespace BeatSaberPlus_GameTweaker.Patches
     /// ComboUIController full combo loss animation remover
     /// </summary>
     [HarmonyPatch(typeof(ComboUIController))]
-    [HarmonyPatch(nameof(ComboUIController.HandleComboBreakingEventHappened))]
+    [HarmonyPatch(nameof(HandleComboBreakingEventHappened))]
     public class PComboUIController : ComboUIController
     {
         /// <summary>
@@ -25,7 +25,7 @@ namespace BeatSaberPlus_GameTweaker.Patches
                 __instance.transform.Find("Line0")?.gameObject.SetActive(false);
                 __instance.transform.Find("Line1")?.gameObject.SetActive(false);
 
-                return false;   ///< Skip original function
+                return false; ///< Skip original function
             }
 
             return true; ///< Continue to original function

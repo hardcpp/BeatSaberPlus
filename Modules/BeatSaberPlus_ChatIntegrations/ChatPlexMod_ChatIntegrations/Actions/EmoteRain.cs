@@ -1,11 +1,17 @@
-﻿using ChatPlexMod_ChatIntegrations.Models;
-using CP_SDK.XUI;
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using ChatPlexMod_ChatEmoteRain;
+using ChatPlexMod_ChatIntegrations.Interfaces;
+using ChatPlexMod_ChatIntegrations.Models;
+using CP_SDK.Chat;
+using CP_SDK.Unity;
+using CP_SDK.XUI;
 using UnityEngine;
+using Action = ChatPlexMod_ChatIntegrations.Models.Action;
+using Random = UnityEngine.Random;
 
 namespace ChatPlexMod_ChatIntegrations.Actions
 {
@@ -13,9 +19,9 @@ namespace ChatPlexMod_ChatIntegrations.Actions
     {
         internal static void Register()
         {
-            ChatIntegrations.RegisterActionType("EmoteRain_CustomRain",       () => new EmoteRain_CustomRain());
-            ChatIntegrations.RegisterActionType("EmoteRain_EmoteBombRain",    () => new EmoteRain_EmoteBombRain());
-            ChatIntegrations.RegisterActionType("EmoteRain_SubRain",          () => new EmoteRain_SubRain());
+            ChatIntegrations.RegisterActionType("EmoteRain_CustomRain",    () => new EmoteRain_CustomRain());
+            ChatIntegrations.RegisterActionType("EmoteRain_EmoteBombRain", () => new EmoteRain_EmoteBombRain());
+            ChatIntegrations.RegisterActionType("EmoteRain_SubRain",       () => new EmoteRain_SubRain());
         }
     }
 
@@ -23,14 +29,14 @@ namespace ChatPlexMod_ChatIntegrations.Actions
     ////////////////////////////////////////////////////////////////////////////
 
     public class EmoteRain_CustomRain
-        : Interfaces.IAction<EmoteRain_CustomRain, Models.Actions.EmoteRain_CustomRain>
+        : IAction<EmoteRain_CustomRain, Models.Actions.EmoteRain_CustomRain>
     {
-        private XUIDropdown m_Dropdown  = null;
-        private XUISlider   m_Count     = null;
+        private XUIDropdown m_Dropdown;
+        private XUISlider   m_Count;
 
-        private CP_SDK.Unity.EnhancedImage  m_LoadedImage       = null;
-        private string                      m_LoadedImageID     = "";
-        private string                      m_LoadedImageName   = "";
+        private EnhancedImage m_LoadedImage;
+        private string        m_LoadedImageID   = "";
+        private string        m_LoadedImageName = "";
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -40,37 +46,37 @@ namespace ChatPlexMod_ChatIntegrations.Actions
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        public override sealed void BuildUI(Transform p_Parent)
+        public sealed override void BuildUI(Transform p_Parent)
         {
-            var l_Files = Directory.GetFiles(ChatIntegrations.s_EMOTE_RAIN_ASSETS_PATH, "*.png")
+            string[] l_Files = Directory.GetFiles(ChatIntegrations.s_EMOTE_RAIN_ASSETS_PATH, "*.png")
                 .Union(Directory.GetFiles(ChatIntegrations.s_EMOTE_RAIN_ASSETS_PATH, "*.gif"))
                 .Union(Directory.GetFiles(ChatIntegrations.s_EMOTE_RAIN_ASSETS_PATH, "*.apng")).ToArray();
 
-            var l_Selected = "<i>None</i>";
-            var l_Choices  = new List<string>() { "<i>None</i>" };
-            foreach (var l_CurrentFile in l_Files)
+            string l_Selected = "<i>None</i>";
+            var    l_Choices  = new List<string> { "<i>None</i>" };
+            foreach (string l_CurrentFile in l_Files)
             {
-                var l_Filtered = Path.GetFileName(l_CurrentFile);
+                string l_Filtered = Path.GetFileName(l_CurrentFile);
                 l_Choices.Add(l_Filtered);
 
                 if (l_Filtered == Model.BaseValue)
                     l_Selected = l_Filtered;
             }
 
-            XUIElements = new IXUIElement[]
+            XUIElements = new[]
             {
                 Templates.SettingsHGroup("Custom emote",
-                    XUIDropdown.Make()
-                        .SetOptions(l_Choices).SetValue(l_Selected).OnValueChanged((_, __) => OnSettingChanged())
-                        .Bind(ref m_Dropdown)
+                                         XUIDropdown.Make()
+                                             .SetOptions(l_Choices).SetValue(l_Selected)
+                                             .OnValueChanged((_, __) => OnSettingChanged())
+                                             .Bind(ref m_Dropdown)
                 ),
-
                 Templates.SettingsHGroup("Count per emote",
-                    XUISlider.Make()
-                        .SetMinValue(1.0f).SetMaxValue(100.0f).SetIncrements(1.0f).SetInteger(true).SetValue(Model.Count).OnValueChanged((_) => OnSettingChanged())
-                        .Bind(ref m_Count)
+                                         XUISlider.Make()
+                                             .SetMinValue(1.0f).SetMaxValue(100.0f).SetIncrements(1.0f).SetInteger(true)
+                                             .SetValue(Model.Count).OnValueChanged(_ => OnSettingChanged())
+                                             .Bind(ref m_Count)
                 ),
-
                 XUIPrimaryButton.Make("Test", OnTestButton)
             };
 
@@ -97,7 +103,7 @@ namespace ChatPlexMod_ChatIntegrations.Actions
 
         private void OnTestButton()
         {
-            if (ChatPlexMod_ChatEmoteRain.ChatEmoteRain.Instance == null || !ChatPlexMod_ChatEmoteRain.ChatEmoteRain.Instance.IsEnabled)
+            if (ChatEmoteRain.Instance == null || !ChatEmoteRain.Instance.IsEnabled)
             {
                 View.ShowMessageModal("ChatEmoteRain is not enabled!");
                 return;
@@ -114,11 +120,12 @@ namespace ChatPlexMod_ChatIntegrations.Actions
             if (!ModulePresence.ChatEmoteRain)
             {
                 p_Context.HasActionFailed = true;
-                CP_SDK.Chat.Service.Multiplexer?.InternalBroadcastSystemMessage("ChatIntegrations: Action failed, ChatEmoteRain module is missing!");
+                Service.Multiplexer?.InternalBroadcastSystemMessage(
+                    "ChatIntegrations: Action failed, ChatEmoteRain module is missing!");
                 yield break;
             }
 
-            if (ChatPlexMod_ChatEmoteRain.ChatEmoteRain.Instance != null && ChatPlexMod_ChatEmoteRain.ChatEmoteRain.Instance.IsEnabled)
+            if (ChatEmoteRain.Instance != null && ChatEmoteRain.Instance.IsEnabled)
                 MakeItRain();
             else
                 p_Context.HasActionFailed = true;
@@ -131,17 +138,18 @@ namespace ChatPlexMod_ChatIntegrations.Actions
 
         private void MakeItRain()
         {
-            EnsureLoaded((p_Loaded) =>
+            EnsureLoaded(p_Loaded =>
             {
                 if (m_LoadedImage == null)
                     return;
 
-                CP_SDK.Unity.MTMainThreadInvoker.Enqueue(() => ChatPlexMod_ChatEmoteRain.ChatEmoteRain.Instance.EmitEnhancedImage(m_LoadedImage, Model.Count));
+                MTMainThreadInvoker.Enqueue(() => ChatEmoteRain.Instance.EmitEnhancedImage(m_LoadedImage, Model.Count));
             });
         }
+
         private void EnsureLoaded(Action<bool> p_Callback)
         {
-            CP_SDK.Unity.MTThreadInvoker.EnqueueOnThread(() =>
+            MTThreadInvoker.EnqueueOnThread(() =>
             {
                 if (Model.BaseValue == "None")
                 {
@@ -157,7 +165,7 @@ namespace ChatPlexMod_ChatIntegrations.Actions
                     if (File.Exists(l_Path))
                     {
                         m_LoadedImageID = "$CPM$CI$_" + Model.BaseValue;
-                        CP_SDK.Unity.EnhancedImage.FromFile(l_Path, m_LoadedImageID, (p_Result) =>
+                        EnhancedImage.FromFile(l_Path, m_LoadedImageID, p_Result =>
                         {
                             m_LoadedImage = p_Result;
                             p_Callback?.Invoke(m_LoadedImage != null);
@@ -176,10 +184,10 @@ namespace ChatPlexMod_ChatIntegrations.Actions
     ////////////////////////////////////////////////////////////////////////////
 
     public class EmoteRain_EmoteBombRain
-        : Interfaces.IAction<EmoteRain_EmoteBombRain, Models.Actions.EmoteRain_EmoteBombRain>
+        : IAction<EmoteRain_EmoteBombRain, Models.Actions.EmoteRain_EmoteBombRain>
     {
-        private XUISlider m_EmoteKind       = null;
-        private XUISlider m_CountPerEmote   = null;
+        private XUISlider m_EmoteKind;
+        private XUISlider m_CountPerEmote;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -189,24 +197,22 @@ namespace ChatPlexMod_ChatIntegrations.Actions
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        public override sealed void BuildUI(Transform p_Parent)
+        public sealed override void BuildUI(Transform p_Parent)
         {
-            XUIElements = new IXUIElement[]
+            XUIElements = new[]
             {
                 Templates.SettingsHGroup("Emote kind",
-                    XUISlider.Make()
-                        .SetMinValue(1.0f).SetMaxValue(100.0f).SetIncrements(1.0f).SetInteger(true)
-                        .SetValue(Model.EmoteKindCount).OnValueChanged((_) => OnSettingChanged())
-                        .Bind(ref m_EmoteKind)
+                                         XUISlider.Make()
+                                             .SetMinValue(1.0f).SetMaxValue(100.0f).SetIncrements(1.0f).SetInteger(true)
+                                             .SetValue(Model.EmoteKindCount).OnValueChanged(_ => OnSettingChanged())
+                                             .Bind(ref m_EmoteKind)
                 ),
-
                 Templates.SettingsHGroup("Count per emote",
-                    XUISlider.Make()
-                        .SetMinValue(1.0f).SetMaxValue(100.0f).SetIncrements(1.0f).SetInteger(true)
-                        .SetValue(Model.CountPerEmote).OnValueChanged((_) => OnSettingChanged())
-                        .Bind(ref m_CountPerEmote)
+                                         XUISlider.Make()
+                                             .SetMinValue(1.0f).SetMaxValue(100.0f).SetIncrements(1.0f).SetInteger(true)
+                                             .SetValue(Model.CountPerEmote).OnValueChanged(_ => OnSettingChanged())
+                                             .Bind(ref m_CountPerEmote)
                 ),
-
                 XUIPrimaryButton.Make("Test", OnTestButton)
             };
 
@@ -221,8 +227,8 @@ namespace ChatPlexMod_ChatIntegrations.Actions
 
         private void OnSettingChanged()
         {
-            Model.EmoteKindCount    = (uint)m_EmoteKind.Element.GetValue();
-            Model.CountPerEmote     = (uint)m_CountPerEmote.Element.GetValue();
+            Model.EmoteKindCount = (uint)m_EmoteKind.Element.GetValue();
+            Model.CountPerEmote  = (uint)m_CountPerEmote.Element.GetValue();
         }
 
         ////////////////////////////////////////////////////////////////////////////
@@ -230,36 +236,38 @@ namespace ChatPlexMod_ChatIntegrations.Actions
 
         private void OnTestButton()
         {
-            if (ChatPlexMod_ChatEmoteRain.ChatEmoteRain.Instance == null || !ChatPlexMod_ChatEmoteRain.ChatEmoteRain.Instance.IsEnabled)
+            if (ChatEmoteRain.Instance == null || !ChatEmoteRain.Instance.IsEnabled)
             {
                 View.ShowMessageModal("ChatEmoteRain is not enabled!");
                 return;
             }
 
-            CP_SDK.Unity.MTCoroutineStarter.Start(Eval(null));
+            MTCoroutineStarter.Start(Eval(null));
         }
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        public override IEnumerator Eval(Models.EventContext p_Context)
+        public override IEnumerator Eval(EventContext p_Context)
         {
             if (!ModulePresence.ChatEmoteRain)
             {
                 p_Context.HasActionFailed = true;
-                CP_SDK.Chat.Service.Multiplexer?.InternalBroadcastSystemMessage("ChatIntegrations: Action failed, ChatEmoteRain module is missing!");
+                Service.Multiplexer?.InternalBroadcastSystemMessage(
+                    "ChatIntegrations: Action failed, ChatEmoteRain module is missing!");
                 yield break;
             }
 
-            if (ChatPlexMod_ChatEmoteRain.ChatEmoteRain.Instance != null && ChatPlexMod_ChatEmoteRain.ChatEmoteRain.Instance.IsEnabled)
+            if (ChatEmoteRain.Instance != null && ChatEmoteRain.Instance.IsEnabled)
             {
-                CP_SDK.Unity.MTThreadInvoker.EnqueueOnThread(() =>
+                MTThreadInvoker.EnqueueOnThread(() =>
                 {
-                    var l_Emotes =
-                        CP_SDK.Chat.ChatImageProvider.CachedEmoteInfo.Values.OrderBy(_ => UnityEngine.Random.Range(0, 1000)).Take((int)Model.EmoteKindCount);
+                    IEnumerable<EnhancedImage> l_Emotes =
+                        ChatImageProvider.CachedEmoteInfo.Values.OrderBy(_ => Random.Range(0, 1000))
+                            .Take((int)Model.EmoteKindCount);
 
-                    foreach (var l_Emote in l_Emotes)
-                        ChatPlexMod_ChatEmoteRain.ChatEmoteRain.Instance.EmitEnhancedImage(l_Emote, Model.CountPerEmote);
+                    foreach (EnhancedImage l_Emote in l_Emotes)
+                        ChatEmoteRain.Instance.EmitEnhancedImage(l_Emote, Model.CountPerEmote);
                 });
             }
             else if (p_Context != null)
@@ -272,7 +280,7 @@ namespace ChatPlexMod_ChatIntegrations.Actions
     ////////////////////////////////////////////////////////////////////////////
     ////////////////////////////////////////////////////////////////////////////
 
-    public class EmoteRain_SubRain : Interfaces.IAction<EmoteRain_SubRain, Models.Action>
+    public class EmoteRain_SubRain : IAction<EmoteRain_SubRain, Action>
     {
         public override string Description   => "Trigger a subscription rain";
         public override string UIPlaceHolder => "Will trigger a subscription emote rain";
@@ -280,17 +288,18 @@ namespace ChatPlexMod_ChatIntegrations.Actions
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        public override IEnumerator Eval(Models.EventContext p_Context)
+        public override IEnumerator Eval(EventContext p_Context)
         {
             if (!ModulePresence.ChatEmoteRain)
             {
                 p_Context.HasActionFailed = true;
-                CP_SDK.Chat.Service.Multiplexer?.InternalBroadcastSystemMessage("ChatIntegrations: Action failed, ChatEmoteRain module is missing!");
+                Service.Multiplexer?.InternalBroadcastSystemMessage(
+                    "ChatIntegrations: Action failed, ChatEmoteRain module is missing!");
                 yield break;
             }
 
-            if (ChatPlexMod_ChatEmoteRain.ChatEmoteRain.Instance != null && ChatPlexMod_ChatEmoteRain.ChatEmoteRain.Instance.IsEnabled)
-                ChatPlexMod_ChatEmoteRain.ChatEmoteRain.Instance.StartSubRain();
+            if (ChatEmoteRain.Instance != null && ChatEmoteRain.Instance.IsEnabled)
+                ChatEmoteRain.Instance.StartSubRain();
             else
                 p_Context.HasActionFailed = true;
 

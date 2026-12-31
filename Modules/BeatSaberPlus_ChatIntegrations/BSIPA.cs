@@ -1,4 +1,7 @@
-﻿using IPA;
+﻿using BeatSaberPlus_ChatIntegrations.BeatSaber;
+using CP_SDK.Logging;
+using IPA;
+using IPA.Logging;
 
 namespace BeatSaberPlus_ChatIntegrations
 {
@@ -9,15 +12,16 @@ namespace BeatSaberPlus_ChatIntegrations
     public class BSIPA
     {
         /// <summary>
-        /// Called when the plugin is first loaded by IPA (either when the game starts or when the plugin is enabled if it starts disabled).
+        /// Called when the plugin is first loaded by IPA (either when the game starts or when the plugin is enabled if it starts
+        /// disabled).
         /// </summary>
         /// <param name="p_Logger">Logger instance</param>
         [Init]
-        public BSIPA(IPA.Logging.Logger p_Logger)
+        public BSIPA(Logger p_Logger)
         {
             /// Setup logger
-            ChatPlexMod_ChatIntegrations.Logger.Instance = new CP_SDK.Logging.IPALogger(p_Logger);
-            BeatSaber.Manager.Init();
+            ChatPlexMod_ChatIntegrations.Logger.Instance = new IPALogger(p_Logger);
+            Manager.Init();
         }
 
         ////////////////////////////////////////////////////////////////////////////
@@ -29,15 +33,14 @@ namespace BeatSaberPlus_ChatIntegrations
         [OnEnable]
         public void OnEnable()
         {
-
         }
+
         /// <summary>
         /// On BeatSaberPlus disable
         /// </summary>
         [OnDisable]
         public void OnDisable()
         {
-
         }
     }
 }

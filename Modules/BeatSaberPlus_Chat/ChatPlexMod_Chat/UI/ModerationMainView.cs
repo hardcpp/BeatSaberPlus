@@ -1,14 +1,17 @@
-﻿using CP_SDK.XUI;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using CP_SDK.Chat;
+using CP_SDK.Chat.Interfaces;
+using CP_SDK.UI;
+using CP_SDK.XUI;
 
 namespace ChatPlexMod_Chat.UI
 {
     /// <summary>
     /// Moderation main screen
     /// </summary>
-    internal sealed class ModerationMainView : CP_SDK.UI.ViewController<ModerationMainView>
+    internal sealed class ModerationMainView : ViewController<ModerationMainView>
     {
         /// <summary>
         /// On view creation
@@ -16,18 +19,16 @@ namespace ChatPlexMod_Chat.UI
         protected override void OnViewCreation()
         {
             Templates.FullRectLayoutMainView(
-                Templates.TitleBar("Send message")
-            )
-            .SetBackground(true, null, true)
-            .BuildUI(transform);
+                    Templates.TitleBar("Send message")
+                )
+                .SetBackground(true, null, true)
+                .BuildUI(transform);
         }
+
         /// <summary>
         /// On view activation
         /// </summary>
-        protected override void OnViewActivation()
-        {
-            ShowKeyboard();
-        }
+        protected override void OnViewActivation() => ShowKeyboard();
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -37,9 +38,10 @@ namespace ChatPlexMod_Chat.UI
         /// </summary>
         private void ShowKeyboard()
         {
-            var l_CustomKeys = new List<(string, Action, string)>()
+            var l_CustomKeys = new List<(string, Action, string)>
             {
-                (" USERNAME ", () => {
+                (" USERNAME ", () =>
+                {
                     if (ModerationRightView.Instance?.SelectedItem == null)
                         ShowMessageModal("Please select an user on the right panel!");
                     else
@@ -48,10 +50,10 @@ namespace ChatPlexMod_Chat.UI
             };
 
             /// Add custom keys
-            var l_ConfigCustomKeys = CConfig.Instance.ModerationKeys;
+            List<string> l_ConfigCustomKeys = CConfig.Instance.ModerationKeys;
             if (l_ConfigCustomKeys != null && l_ConfigCustomKeys.Count != 0)
             {
-                foreach (var l_Var in l_ConfigCustomKeys)
+                foreach (string l_Var in l_ConfigCustomKeys)
                     l_CustomKeys.Add((" " + l_Var + " ", () => ChangePrefix(l_Var), null));
             }
 
@@ -67,7 +69,7 @@ namespace ChatPlexMod_Chat.UI
         /// <param name="p_Prefix">New prefix</param>
         private void ChangePrefix(string p_Prefix)
         {
-            var l_KeyboardValue = KeyboardModal_GetValue();
+            string l_KeyboardValue = KeyboardModal_GetValue();
             if (p_Prefix.StartsWith("!") || p_Prefix.StartsWith("/"))
             {
                 if (!l_KeyboardValue.StartsWith("/") && !l_KeyboardValue.StartsWith("!"))
@@ -76,7 +78,7 @@ namespace ChatPlexMod_Chat.UI
                 {
                     if (l_KeyboardValue.Contains(' '))
                     {
-                        var l_Parts = l_KeyboardValue.Split(new char[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
+                        string[] l_Parts = l_KeyboardValue.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
                         KeyboardModal_SetValue(p_Prefix + " " + string.Join(" ", l_Parts.Skip(1).ToArray()));
                     }
                     else
@@ -86,17 +88,18 @@ namespace ChatPlexMod_Chat.UI
             else
                 InsertTextWithSpace(p_Prefix);
         }
+
         /// <summary>
         /// Insert text with space
         /// </summary>
         /// <param name="p_Text">Text to insert</param>
         private void InsertTextWithSpace(string p_Text)
         {
-            var l_KeyboardValue = KeyboardModal_GetValue();
+            string l_KeyboardValue = KeyboardModal_GetValue();
 
-            if (l_KeyboardValue.Length == 0)                                KeyboardModal_Append(p_Text);
-            else if (l_KeyboardValue[l_KeyboardValue.Length - 1] != ' ')    KeyboardModal_Append(" " + p_Text);
-            else                                                            KeyboardModal_Append(p_Text);
+            if (l_KeyboardValue.Length                           == 0) KeyboardModal_Append(p_Text);
+            else if (l_KeyboardValue[l_KeyboardValue.Length - 1] != ' ') KeyboardModal_Append(" " + p_Text);
+            else KeyboardModal_Append(p_Text);
         }
 
         ////////////////////////////////////////////////////////////////////////////
@@ -110,10 +113,10 @@ namespace ChatPlexMod_Chat.UI
         {
             ShowKeyboard();
 
-            if (CP_SDK.Chat.Service.Multiplexer.Channels.Count == 0)
+            if (Service.Multiplexer.Channels.Count == 0)
                 return;
 
-            foreach (var l_Channel in CP_SDK.Chat.Service.Multiplexer.Channels)
+            foreach ((IChatService, IChatChannel) l_Channel in Service.Multiplexer.Channels)
                 l_Channel.Item1.SendTextMessage(l_Channel.Item2, p_Text);
         }
     }

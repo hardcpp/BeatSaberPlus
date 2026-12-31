@@ -1,6 +1,4 @@
 ﻿using HarmonyLib;
-using System;
-using System.Linq;
 using UnityEngine.UI;
 
 namespace BeatSaberPlus_GameTweaker.Patches
@@ -9,17 +7,18 @@ namespace BeatSaberPlus_GameTweaker.Patches
     /// MainMenuViewController
     /// </summary>
     [HarmonyPatch(typeof(MainMenuViewController))]
-    [HarmonyPatch("DidActivate", new Type[] { typeof(bool), typeof(bool), typeof(bool) })]
+    [HarmonyPatch("DidActivate", typeof(bool), typeof(bool), typeof(bool))]
     public class PMainMenuViewController : MainMenuViewController
     {
         /// <summary>
         /// BeatMap editor button
         /// </summary>
-        private static Button m_BeatMapEditorButton = null;
+        private static Button m_BeatMapEditorButton;
+
         /// <summary>
         /// Random music pack promo banner
         /// </summary>
-        private static MusicPackPromoBanner m_MusicPackPromoBanner = null;
+        private static MusicPackPromoBanner m_MusicPackPromoBanner;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -29,7 +28,9 @@ namespace BeatSaberPlus_GameTweaker.Patches
         /// </summary>
         /// <param name="____beatmapEditorButton">BeatMap editor button instance</param>
         /// <param name="____musicPackPromoBanner">Promo banner instance</param>
-        internal static void Postfix(ref Button ____beatmapEditorButton, ref MusicPackPromoBanner ____musicPackPromoBanner)
+        internal static void Postfix(
+            ref Button               ____beatmapEditorButton,
+            ref MusicPackPromoBanner ____musicPackPromoBanner)
         {
             if (m_BeatMapEditorButton != ____beatmapEditorButton)
                 m_BeatMapEditorButton = ____beatmapEditorButton;
@@ -59,6 +60,7 @@ namespace BeatSaberPlus_GameTweaker.Patches
 
             m_BeatMapEditorButton.interactable = !p_Disabled;
         }
+
         /// <summary>
         /// Set if Pack music promo banner should be hidden
         /// </summary>

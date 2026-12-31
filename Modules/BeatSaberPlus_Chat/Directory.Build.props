@@ -7,8 +7,8 @@
         <PluginId>BeatSaberPlus_Chat</PluginId>
         <PluginName>BeatSaberPlus_Chat</PluginName>
         <Authors>HardCPP</Authors>
-        <Version>6.4.5</Version>
-        <GameVersion>1.44.0</GameVersion>
+        <Version>6.5.0</Version>
+        <GameVersion>1.47.0</GameVersion>
         <Description>.</Description>
         <!--<PluginIcon></PluginIcon>-->
         <!--<ProjectSource></ProjectSource>-->
@@ -18,8 +18,8 @@
 
     <!-- Plugin Dependencies -->
     <ItemGroup>
-        <DependsOn Include="BSIPA" Version="^4.3.0" />
-        <DependsOn Include="ChatPlexSDK_BS" Version="^6.4.5" />
+        <DependsOn Include="BSIPA" Version="^4.3.0"/>
+        <DependsOn Include="ChatPlexSDK_BS" Version="^6.5.0"/>
     </ItemGroup>
 
     <!-- Plugin Load Order & Conflicts -->
@@ -36,8 +36,8 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <OutputCopy Include="$(OutputPath)\$(TargetFileName)" OutputPath="Plugins\$(TargetFileName)" />
-        <OutputCopy Include="$(OutputPath)\$(TargetName).pdb" OutputPath="Plugins\$(TargetName).pdb" />
+        <OutputCopy Include="$(OutputPath)\$(TargetFileName)" OutputPath="Plugins\$(TargetFileName)"/>
+        <OutputCopy Include="$(OutputPath)\$(TargetName).pdb" OutputPath="Plugins\$(TargetName).pdb"/>
     </ItemGroup>
 
 </Project>

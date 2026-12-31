@@ -7,6 +7,7 @@ namespace ChatPlexMod_ChatIntegrations.Models.Conditions
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public string EventGUID = "";
     }
+
     public class Event_Disabled : Condition
     {
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]

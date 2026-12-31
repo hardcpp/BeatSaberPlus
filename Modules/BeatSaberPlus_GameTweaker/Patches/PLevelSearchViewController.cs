@@ -8,13 +8,13 @@ namespace BeatSaberPlus_GameTweaker.Patches
     /// Base game filter removing
     /// </summary>
     [HarmonyPatch(typeof(LevelSearchViewController))]
-    [HarmonyPatch(nameof(LevelSearchViewController.Setup))]
+    [HarmonyPatch(nameof(Setup))]
     public class PLevelSearchViewController : LevelSearchViewController
     {
         /// <summary>
         /// Filter button
         /// </summary>
-        static private GameObject m_FilterButton = null;
+        private static GameObject m_FilterButton;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -26,7 +26,9 @@ namespace BeatSaberPlus_GameTweaker.Patches
         internal static void Prefix(ref TextMeshProUGUI ____filterParamsText)
         {
             /// Cache filter button instance
-            m_FilterButton = (____filterParamsText != null && ____filterParamsText) ? ____filterParamsText.transform.parent.gameObject : null;
+            m_FilterButton = ____filterParamsText != null && ____filterParamsText
+                ? ____filterParamsText.transform.parent.gameObject
+                : null;
 
             if (GTConfig.Instance.Enabled)
             {

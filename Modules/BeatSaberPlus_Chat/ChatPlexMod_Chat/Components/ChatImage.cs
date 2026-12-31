@@ -1,4 +1,5 @@
-﻿using UnityEngine.UI;
+﻿using CP_SDK.Animation;
+using UnityEngine.UI;
 
 namespace ChatPlexMod_Chat.Components
 {
@@ -10,6 +11,6 @@ namespace ChatPlexMod_Chat.Components
         /// <summary>
         /// Animation state updater instance
         /// </summary>
-        internal CP_SDK.Animation.AnimationStateUpdater AnimStateUpdater { get; set; } = null;
+        internal AnimationStateUpdater AnimStateUpdater { get; set; } = null;
     }
 }

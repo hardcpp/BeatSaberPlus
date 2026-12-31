@@ -1,56 +1,76 @@
-using CP_SDK.Chat.Interfaces;
 using System;
 using System.Collections;
 using System.Linq;
+using ChatPlexMod_MenuMusic.Data;
+using ChatPlexMod_MenuMusic.UI;
+using CP_SDK;
+using CP_SDK.Chat;
+using CP_SDK.Chat.Interfaces;
+using CP_SDK.Misc;
+using CP_SDK.UI;
+using CP_SDK.UI.Components;
+using CP_SDK.Unity;
+using IPA.Loader;
 using UnityEngine;
+using Random = UnityEngine.Random;
+using Resources = UnityEngine.Resources;
 
 namespace ChatPlexMod_MenuMusic
 {
     /// <summary>
     /// Menu Music Module
     /// </summary>
-    internal class MenuMusic : CP_SDK.ModuleBase<MenuMusic>
+    internal class MenuMusic : ModuleBase<MenuMusic>
     {
-        public override CP_SDK.EIModuleBaseType             Type                => CP_SDK.EIModuleBaseType.Integrated;
-        public override string                              Name                => "Menu Music";
-        public override string                              Description         => "Replace boring ambient noise by music!";
-        public override string                              DocumentationURL    => "https://github.com/hardcpp/BeatSaberPlus/wiki#menu-music";
-        public override bool                                UseChatFeatures     => false;
-        public override bool                                IsEnabled           { get => MMConfig.Instance.Enabled; set { MMConfig.Instance.Enabled = value; MMConfig.Instance.Save(); } }
-        public override CP_SDK.EIModuleBaseActivationType   ActivationType      => CP_SDK.EIModuleBaseActivationType.OnMenuSceneLoaded;
+        public override EIModuleBaseType Type             => EIModuleBaseType.Integrated;
+        public override string           Name             => "Menu Music";
+        public override string           Description      => "Replace boring ambient noise by music!";
+        public override string           DocumentationURL => "https://github.com/hardcpp/BeatSaberPlus/wiki#menu-music";
+        public override bool             UseChatFeatures  => false;
+
+        public override bool IsEnabled
+        {
+            get => MMConfig.Instance.Enabled;
+            set
+            {
+                MMConfig.Instance.Enabled = value;
+                MMConfig.Instance.Save();
+            }
+        }
+
+        public override EIModuleBaseActivationType ActivationType => EIModuleBaseActivationType.OnMenuSceneLoaded;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        private UI.SettingsMainView m_SettingsMainView = null;
-        private UI.SettingsLeftView m_SettingsLeftView = null;
+        private SettingsMainView m_SettingsMainView;
+        private SettingsLeftView m_SettingsLeftView;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        private CP_SDK.UI.Components.CFloatingPanel m_PlayerFloatingPanel       = null;
-        private UI.PlayerFloatingPanel              m_PlayerFloatingPanelView   = null;
+        private CFloatingPanel      m_PlayerFloatingPanel;
+        private PlayerFloatingPanel m_PlayerFloatingPanelView;
 
-        private Coroutine m_CreateFloatingPlayerCoroutine   = null;
-        private Coroutine m_WaitAndPlayNextSongCoroutine    = null;
+        private Coroutine m_CreateFloatingPlayerCoroutine;
+        private Coroutine m_WaitAndPlayNextSongCoroutine;
 
-        private bool                m_WantsToQuit                   = false;
-        private SongPreviewPlayer   m_PreviewPlayer                 = null;
-        private AudioClip           m_OriginalMenuMusic             = null;
-        private float               m_OriginalAmbientVolumeScale    = 1f;
-        private Data.Music          m_CurrentMusic                  = null;
-        private AudioClip           m_CurrentMusicAudioClip         = null;
-        private AudioClip           m_BackupTimeClip                = null;
-        private float               m_BackupTime                    = 0f;
-        private bool                m_IsPaused                      = false;
+        private bool              m_WantsToQuit;
+        private SongPreviewPlayer m_PreviewPlayer;
+        private AudioClip         m_OriginalMenuMusic;
+        private Music             m_CurrentMusic;
+        private AudioClip         m_CurrentMusicAudioClip;
+        private AudioClip         m_BackupTimeClip;
+        private float             m_BackupTime;
+        private bool              m_IsPaused;
 
-        private Data.IMusicProvider                 m_MusicProvider             = null;
-        private int                                 m_CurrentSongIndex          = 0;
-        private Coroutine                           m_WaitUntillReadyCoroutine  = null;
-        private CP_SDK.Misc.FastCancellationToken   m_FastCancellationToken     = new CP_SDK.Misc.FastCancellationToken();
+        private          IMusicProvider        m_MusicProvider;
+        private          int                   m_CurrentSongIndex;
+        private          Coroutine             m_WaitUntillReadyCoroutine;
+        private readonly FastCancellationToken m_FastCancellationToken = new FastCancellationToken();
 
-        private CP_SDK.EGenericScene                m_LastActiveScene;
-        private bool                                m_LastPlayingRescue         = true;
+        private EGenericScene m_LastActiveScene;
+        private bool          m_LastPlayingRescue = true;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -61,59 +81,53 @@ namespace ChatPlexMod_MenuMusic
         protected override void OnEnable()
         {
             /// Bind event
-            CP_SDK.ChatPlexSDK.OnGenericSceneChange             += ChatPlexSDK_OnGenericSceneChange;
-            CP_SDK.Chat.Service.Discrete_OnTextMessageReceived  += ChatService_Discrete_OnTextMessageReceived;
-            Application.wantsToQuit                             += Application_wantsToQuit;
-
-            /// Try to find existing preview player
-            m_PreviewPlayer = Resources.FindObjectsOfTypeAll<SongPreviewPlayer>().FirstOrDefault();
-
-            /// Backup original settings
-            if (m_PreviewPlayer != null)
-            {
-                m_OriginalMenuMusic             = m_PreviewPlayer._defaultAudioClip;
-                m_OriginalAmbientVolumeScale    = m_PreviewPlayer._ambientVolumeScale;
-            }
+            ChatPlexSDK.OnGenericSceneChange       += ChatPlexSDK_OnGenericSceneChange;
+            Service.Discrete_OnTextMessageReceived += ChatService_Discrete_OnTextMessageReceived;
+            Application.wantsToQuit                += Application_wantsToQuit;
 
             if (UpdateMusicProvider(true))
             {
                 /// Enable at start if in menu
-                if (CP_SDK.ChatPlexSDK.ActiveGenericScene == CP_SDK.EGenericScene.Menu)
-                    ChatPlexSDK_OnGenericSceneChange(CP_SDK.EGenericScene.Menu);
+                if (ChatPlexSDK.ActiveGenericScene == EGenericScene.Menu)
+                    ChatPlexSDK_OnGenericSceneChange(EGenericScene.Menu);
             }
         }
+
         /// <summary>
         /// Disable the Module
         /// </summary>
         protected override void OnDisable()
         {
             /// Unbind event
-            Application.wantsToQuit                             -= Application_wantsToQuit;
-            CP_SDK.Chat.Service.Discrete_OnTextMessageReceived  -= ChatService_Discrete_OnTextMessageReceived;
-            CP_SDK.ChatPlexSDK.OnGenericSceneChange             -= ChatPlexSDK_OnGenericSceneChange;
-
-            /// Stop wait and play next song coroutine
-            if (m_WaitAndPlayNextSongCoroutine != null)
+            Application.wantsToQuit                -= Application_wantsToQuit;
+            Service.Discrete_OnTextMessageReceived -= ChatService_Discrete_OnTextMessageReceived;
+            ChatPlexSDK.OnGenericSceneChange       -= ChatPlexSDK_OnGenericSceneChange;
+            CancelPendingPlayback();
+            if (m_WaitUntillReadyCoroutine != null)
             {
-                CP_SDK.Unity.MTCoroutineStarter.Stop(m_WaitAndPlayNextSongCoroutine);
-                m_WaitAndPlayNextSongCoroutine = null;
+                MTCoroutineStarter.Stop(m_WaitUntillReadyCoroutine);
+                m_WaitUntillReadyCoroutine = null;
             }
 
             /// Destroy floating window
             DestroyFloatingPlayer();
 
-            CP_SDK.UI.UISystem.DestroyUI(ref m_SettingsLeftView);
-            CP_SDK.UI.UISystem.DestroyUI(ref m_SettingsMainView);
+            UISystem.DestroyUI(ref m_SettingsLeftView);
+            UISystem.DestroyUI(ref m_SettingsMainView);
 
             /// Restore original settings
             if (!m_WantsToQuit && m_PreviewPlayer != null && m_OriginalMenuMusic != null)
             {
-                m_PreviewPlayer._defaultAudioClip   = m_OriginalMenuMusic;
-                m_PreviewPlayer._ambientVolumeScale = m_OriginalAmbientVolumeScale;
+                // 1.47 reads the user's ambient volume from SettingsManager on crossfade.
+                m_PreviewPlayer._defaultAudioClip = m_OriginalMenuMusic;
                 m_PreviewPlayer.CrossfadeToDefault();
             }
             else if (m_WantsToQuit && m_PreviewPlayer)
                 m_PreviewPlayer.PauseCurrentChannel();
+
+            m_PreviewPlayer     = null;
+            m_OriginalMenuMusic = null;
+            m_MusicProvider     = null;
         }
 
         ////////////////////////////////////////////////////////////////////////////
@@ -122,10 +136,11 @@ namespace ChatPlexMod_MenuMusic
         /// <summary>
         /// Get Module settings UI
         /// </summary>
-        protected override (CP_SDK.UI.IViewController, CP_SDK.UI.IViewController, CP_SDK.UI.IViewController) GetSettingsViewControllersImplementation()
+        protected override (IViewController, IViewController, IViewController)
+            GetSettingsViewControllersImplementation()
         {
-            if (m_SettingsMainView == null) m_SettingsMainView = CP_SDK.UI.UISystem.CreateViewController<UI.SettingsMainView>();
-            if (m_SettingsLeftView == null) m_SettingsLeftView = CP_SDK.UI.UISystem.CreateViewController<UI.SettingsLeftView>();
+            if (m_SettingsMainView == null) m_SettingsMainView = UISystem.CreateViewController<SettingsMainView>();
+            if (m_SettingsLeftView == null) m_SettingsLeftView = UISystem.CreateViewController<SettingsLeftView>();
 
             /// Change main view
             return (m_SettingsMainView, m_SettingsLeftView, null);
@@ -138,11 +153,12 @@ namespace ChatPlexMod_MenuMusic
         /// When the active scene change
         /// </summary>
         /// <param name="p_Scene">Scene type</param>
-        private void ChatPlexSDK_OnGenericSceneChange(CP_SDK.EGenericScene p_Scene)
+        private void ChatPlexSDK_OnGenericSceneChange(EGenericScene p_Scene)
         {
             /// Skip if it's not the menu
-            if (p_Scene != CP_SDK.EGenericScene.Menu)
+            if (p_Scene != EGenericScene.Menu)
             {
+                CancelPendingPlayback();
                 if (m_PreviewPlayer != null && m_PreviewPlayer && m_OriginalMenuMusic != null && m_OriginalMenuMusic)
                     m_PreviewPlayer._defaultAudioClip = m_OriginalMenuMusic;
 
@@ -155,9 +171,6 @@ namespace ChatPlexMod_MenuMusic
             if (MMConfig.Instance.ShowPlayer)
                 CreateFloatingPlayer();
 
-            m_PreviewPlayer._ambientVolumeScale = 0f;
-            m_PreviewPlayer._volumeScale        = 0f;
-
             /// Start a new music
             if (p_Scene != m_LastActiveScene && MMConfig.Instance.StartANewMusicOnSceneChange)
                 StartNewMusic(false, true);
@@ -166,6 +179,7 @@ namespace ChatPlexMod_MenuMusic
 
             m_LastActiveScene = p_Scene;
         }
+
         /// <summary>
         /// On text message received
         /// </summary>
@@ -178,8 +192,10 @@ namespace ChatPlexMod_MenuMusic
 
             string l_LMessage = p_Message.Message.ToLower();
             if (l_LMessage.StartsWith("!menumusic"))
-                p_Service.SendTextMessage(p_Message.Channel, $"!: @{p_Message.Sender.DisplayName} current song: {m_CurrentMusic?.GetSongArtist().Replace(".", " . ")} - {m_CurrentMusic?.GetSongName().Replace(".", " . ")}");
+                p_Service.SendTextMessage(p_Message.Channel,
+                                          $"!: @{p_Message.Sender.DisplayName} current song: {m_CurrentMusic?.GetSongArtist().Replace(".", " . ")} - {m_CurrentMusic?.GetSongName().Replace(".", " . ")}");
         }
+
         /// <summary>
         /// Application wants to quit
         /// </summary>
@@ -205,60 +221,78 @@ namespace ChatPlexMod_MenuMusic
             if (p_SkipIfAlreadySet && m_MusicProvider != null)
                 return false;
 
+            CancelPendingPlayback();
             switch (MMConfig.Instance.MusicProvider)
             {
-                case Data.MusicProviderType.E.CustomMusic:
-                    m_MusicProvider = new Data.CustomMusicProvider();
+                case MusicProviderType.E.CustomMusic:
+                    m_MusicProvider = new CustomMusicProvider();
                     break;
 
                 default:
-                    m_MusicProvider = new Data.GameMusicProvider();
+                    m_MusicProvider = new GameMusicProvider();
                     break;
             }
 
             StartNewMusic();
             return true;
         }
+
+        /// <summary>
+        /// Apply the slider after a crossfade without changing the map's mixer gain.
+        /// </summary>
+        internal void ApplyPlaybackVolume(SongPreviewPlayer p_Player)
+        {
+            if (!IsEnabled                           || ChatPlexSDK.ActiveGenericScene != EGenericScene.Menu
+                                                     || !p_Player || p_Player._activeChannel        < 0)
+                return;
+
+            bool l_IsMenuMusic = p_Player == m_PreviewPlayer && m_CurrentMusicAudioClip
+                                                             && p_Player.activeAudioClip == m_CurrentMusicAudioClip;
+            if (!l_IsMenuMusic && !IsSongListPreview(p_Player))
+                return;
+
+            if (ChatPlexSDK.GetModules().Any(x => x.Name == "Audio Tweaker"))
+                return;
+
+            float l_Volume = Mathf.Clamp01(MMConfig.Instance.PlaybackVolume);
+            // The controller divides by maxVolume. Silence it before reducing its target to zero.
+            if (l_Volume == 0f)
+                p_Player._audioSourceControllers[p_Player._activeChannel].volume = 0f;
+            p_Player._volumeScale = l_Volume;
+        }
+
+        private static bool IsSongListPreview(SongPreviewPlayer p_Player)
+        {
+            // The song list supplies a callback to release the preview clip. Results and
+            // practice also use this player, but their sounds must keep the game's volume.
+            if (!p_Player._transitionAfterDelay
+             || !p_Player._channelToFadeOutCallbackDictionary.TryGetValue(
+                    p_Player._activeChannel, out Action l_Release))
+                return false;
+
+            Type l_Owner = l_Release?.Method.DeclaringType;
+            return l_Owner                == typeof(LevelCollectionViewController) ||
+                   l_Owner?.DeclaringType == typeof(LevelCollectionViewController);
+        }
+
         /// <summary>
         /// Update playback volume
         /// </summary>
         /// <param name="p_FromConfig">From config?</param>
         internal void UpdatePlaybackVolume(bool p_FromConfig)
         {
-            if (m_PreviewPlayer == null || !m_PreviewPlayer)
-                return;
-
-            if (CP_SDK.ChatPlexSDK.GetModules().Any(x => x.Name == "Audio Tweaker"))
-            {
-                var l_ChannelsController = m_PreviewPlayer._audioSourceControllers;
-                if (l_ChannelsController != null)
-                {
-                    for (var l_I = 0; l_I < l_ChannelsController.Length; ++l_I)
-                    {
-                        var l_ChannelController = l_ChannelsController[l_I];
-                        var l_Channel           = l_ChannelController.audioSource;
-                        if (l_Channel.isPlaying && l_Channel.clip == m_CurrentMusicAudioClip)
-                        {
-                            m_PreviewPlayer._ambientVolumeScale = 1.0f;
-                            m_PreviewPlayer._volumeScale        = 1.0f;
-                        }
-                    }
-                }
-            }
-            else
-            {
-                m_PreviewPlayer._ambientVolumeScale = MMConfig.Instance.PlaybackVolume;
-                m_PreviewPlayer._volumeScale        = MMConfig.Instance.PlaybackVolume;
-            }
+            if (TryGetPreviewPlayer())
+                ApplyPlaybackVolume(m_PreviewPlayer);
 
             if (p_FromConfig && m_PlayerFloatingPanelView != null && m_PlayerFloatingPanelView)
                 m_PlayerFloatingPanelView.UpdateVolume();
 
-            if (!p_FromConfig && m_SettingsMainView && UI.SettingsMainView.CanBeUpdated)
+            if (!p_FromConfig && m_SettingsMainView && SettingsMainView.CanBeUpdated)
                 m_SettingsMainView.UpdateVolume();
 
             MMConfig.Instance.Save();
         }
+
         /// <summary>
         /// Update player
         /// </summary>
@@ -269,6 +303,7 @@ namespace ChatPlexMod_MenuMusic
             else if (!MMConfig.Instance.ShowPlayer && m_PlayerFloatingPanel != null && m_PlayerFloatingPanel)
                 DestroyFloatingPlayer();
         }
+
         /// <summary>
         /// Toggle pause status
         /// </summary>
@@ -291,8 +326,9 @@ namespace ChatPlexMod_MenuMusic
             if ((m_PlayerFloatingPanel != null && m_PlayerFloatingPanel) || m_CreateFloatingPlayerCoroutine != null)
                 return;
 
-            m_CreateFloatingPlayerCoroutine = CP_SDK.Unity.MTCoroutineStarter.Start(CreateFloatingPlayer_Coroutine());
+            m_CreateFloatingPlayerCoroutine = MTCoroutineStarter.Start(CreateFloatingPlayer_Coroutine());
         }
+
         /// <summary>
         /// Create floating player window
         /// </summary>
@@ -309,7 +345,9 @@ namespace ChatPlexMod_MenuMusic
             var l_Waiter = new WaitForSeconds(0.25f);
             while (true)
             {
-                l_ScreenContainer = Resources.FindObjectsOfTypeAll<GameObject>().FirstOrDefault(x => x.name == "ScreenContainer" && x.activeInHierarchy && x.transform.parent?.parent?.name == "UI");
+                l_ScreenContainer = Resources.FindObjectsOfTypeAll<GameObject>()
+                    .FirstOrDefault(x => x.name                           == "ScreenContainer" && x.activeInHierarchy &&
+                                         x.transform.parent?.parent?.name == "UI");
 
                 if (l_ScreenContainer != null && l_ScreenContainer)
                     break;
@@ -318,32 +356,34 @@ namespace ChatPlexMod_MenuMusic
             }
 
             var l_PlayerPosition = new Vector3(-140.0f, 55.0f, 0f);
-            if (IPA.Loader.PluginManager.GetPluginFromId("BetterSongSearch") != null)
+            if (PluginManager.GetPluginFromId("BetterSongSearch") != null)
                 l_PlayerPosition.y = 62;
 
             try
             {
-                m_PlayerFloatingPanel = CP_SDK.UI.UISystem.FloatingPanelFactory.Create("ChatPlexMod_MenuMusic", l_ScreenContainer.transform);
+                m_PlayerFloatingPanel =
+                    UISystem.FloatingPanelFactory.Create("ChatPlexMod_MenuMusic", l_ScreenContainer.transform);
                 m_PlayerFloatingPanel.SetSize(new Vector2(90.0f, 20.0f));
                 m_PlayerFloatingPanel.SetRadius(140.0f);
                 m_PlayerFloatingPanel.SetTransformDirect(l_PlayerPosition, new Vector3(0.0f, 0.0f, 0.0f));
                 m_PlayerFloatingPanel.SetBackground(false);
                 m_PlayerFloatingPanel.RTransform.localScale = Vector3.one;
 
-                m_PlayerFloatingPanelView = CP_SDK.UI.UISystem.CreateViewController<UI.PlayerFloatingPanel>();
+                m_PlayerFloatingPanelView = UISystem.CreateViewController<PlayerFloatingPanel>();
                 m_PlayerFloatingPanel.SetViewController(m_PlayerFloatingPanelView);
-                m_PlayerFloatingPanel.SetGearIcon(CP_SDK.UI.Components.CFloatingPanel.ECorner.TopRight);
-                m_PlayerFloatingPanel.OnGearIcon((_) =>
+                m_PlayerFloatingPanel.SetGearIcon(CFloatingPanel.ECorner.TopRight);
+                m_PlayerFloatingPanel.OnGearIcon(_ =>
                 {
-                    var l_Items = GetSettingsViewControllers();
+                    (IViewController, IViewController, IViewController) l_Items = GetSettingsViewControllers();
                     CP_SDK.UI.FlowCoordinators.MainFlowCoordinator.Instance().Present();
-                    CP_SDK.UI.FlowCoordinators.MainFlowCoordinator.Instance().ChangeViewControllers(l_Items.Item1, l_Items.Item2, l_Items.Item3);
+                    CP_SDK.UI.FlowCoordinators.MainFlowCoordinator.Instance()
+                        .ChangeViewControllers(l_Items.Item1, l_Items.Item2, l_Items.Item3);
                 });
 
                 m_PlayerFloatingPanelView.OnMusicChanged(m_CurrentMusic);
                 m_PlayerFloatingPanelView.SetIsPaused(m_IsPaused);
             }
-            catch (System.Exception l_Exception)
+            catch (Exception l_Exception)
             {
                 Logger.Instance.Error("[MenuMusic] Failed to CreateFloatingPlayer");
                 Logger.Instance.Error(l_Exception);
@@ -351,6 +391,7 @@ namespace ChatPlexMod_MenuMusic
 
             m_CreateFloatingPlayerCoroutine = null;
         }
+
         /// <summary>
         /// Destroy floating player window
         /// </summary>
@@ -360,13 +401,13 @@ namespace ChatPlexMod_MenuMusic
             {
                 if (m_CreateFloatingPlayerCoroutine != null)
                 {
-                    CP_SDK.Unity.MTCoroutineStarter.Stop(m_CreateFloatingPlayerCoroutine);
+                    MTCoroutineStarter.Stop(m_CreateFloatingPlayerCoroutine);
                     m_CreateFloatingPlayerCoroutine = null;
                 }
 
-                CP_SDK.UI.UISystem.DestroyUI(ref m_PlayerFloatingPanel, ref m_PlayerFloatingPanelView);
+                UISystem.DestroyUI(ref m_PlayerFloatingPanel, ref m_PlayerFloatingPanelView);
             }
-            catch (System.Exception l_Exception)
+            catch (Exception l_Exception)
             {
                 Logger.Instance.Error("[MenuMusic] Failed to DestroyFloatingPlayer");
                 Logger.Instance.Error(l_Exception);
@@ -384,9 +425,10 @@ namespace ChatPlexMod_MenuMusic
             if (!m_MusicProvider.IsReady)
             {
                 if (m_WaitUntillReadyCoroutine != null)
-                    CP_SDK.Unity.MTCoroutineStarter.Stop(m_WaitUntillReadyCoroutine);
+                    MTCoroutineStarter.Stop(m_WaitUntillReadyCoroutine);
 
-                m_WaitUntillReadyCoroutine = CP_SDK.Unity.MTCoroutineStarter.Start(Coroutine_WaitUntilReady(() => StartPreviousMusic()));
+                m_WaitUntillReadyCoroutine =
+                    MTCoroutineStarter.Start(Coroutine_WaitUntilReady(() => StartPreviousMusic()));
                 return;
             }
 
@@ -394,12 +436,13 @@ namespace ChatPlexMod_MenuMusic
             m_CurrentSongIndex--;
 
             /// Handle overflow
-            if (m_CurrentSongIndex < 0)                             m_CurrentSongIndex = m_MusicProvider.Musics.Count - 1;
+            if (m_CurrentSongIndex < 0) m_CurrentSongIndex = m_MusicProvider.Musics.Count - 1;
             if (m_CurrentSongIndex >= m_MusicProvider.Musics.Count) m_CurrentSongIndex = 0;
 
             /// Load and play audio clip
             LoadNextMusic(false);
         }
+
         /// <summary>
         /// Start a new music
         /// </summary>
@@ -410,9 +453,11 @@ namespace ChatPlexMod_MenuMusic
             if (!m_MusicProvider.IsReady)
             {
                 if (m_WaitUntillReadyCoroutine != null)
-                    CP_SDK.Unity.MTCoroutineStarter.Stop(m_WaitUntillReadyCoroutine);
+                    MTCoroutineStarter.Stop(m_WaitUntillReadyCoroutine);
 
-                m_WaitUntillReadyCoroutine = CP_SDK.Unity.MTCoroutineStarter.Start(Coroutine_WaitUntilReady(() => StartNewMusic(p_Random, p_OnSceneTransition)));
+                m_WaitUntillReadyCoroutine =
+                    MTCoroutineStarter.Start(
+                        Coroutine_WaitUntilReady(() => StartNewMusic(p_Random, p_OnSceneTransition)));
                 return;
             }
 
@@ -423,7 +468,8 @@ namespace ChatPlexMod_MenuMusic
 
             if (m_LastPlayingRescue)
             {
-                var l_SongIndex = m_MusicProvider.Musics.FindIndex(x => x.GetSongPath() == MMConfig.Instance.LastPlayingSongPath);
+                int l_SongIndex =
+                    m_MusicProvider.Musics.FindIndex(x => x.GetSongPath() == MMConfig.Instance.LastPlayingSongPath);
                 if (l_SongIndex != -1)
                     m_CurrentSongIndex = l_SongIndex;
 
@@ -433,6 +479,7 @@ namespace ChatPlexMod_MenuMusic
             /// Load and play audio clip
             LoadNextMusic(p_OnSceneTransition);
         }
+
         /// <summary>
         /// Start a next music
         /// </summary>
@@ -441,9 +488,9 @@ namespace ChatPlexMod_MenuMusic
             if (!m_MusicProvider.IsReady)
             {
                 if (m_WaitUntillReadyCoroutine != null)
-                    CP_SDK.Unity.MTCoroutineStarter.Stop(m_WaitUntillReadyCoroutine);
+                    MTCoroutineStarter.Stop(m_WaitUntillReadyCoroutine);
 
-                m_WaitUntillReadyCoroutine = CP_SDK.Unity.MTCoroutineStarter.Start(Coroutine_WaitUntilReady(() => StartNextMusic()));
+                m_WaitUntillReadyCoroutine = MTCoroutineStarter.Start(Coroutine_WaitUntilReady(() => StartNextMusic()));
                 return;
             }
 
@@ -467,20 +514,42 @@ namespace ChatPlexMod_MenuMusic
                 return;
 
             /// Handle overflow
-            if (m_CurrentSongIndex < 0)                             m_CurrentSongIndex = m_MusicProvider.Musics.Count - 1;
+            if (m_CurrentSongIndex < 0) m_CurrentSongIndex = m_MusicProvider.Musics.Count - 1;
             if (m_CurrentSongIndex >= m_MusicProvider.Musics.Count) m_CurrentSongIndex = 0;
 
-            var l_MusicToLoad = m_MusicProvider.Musics[m_CurrentSongIndex];
+            Music l_MusicToLoad = m_MusicProvider.Musics[m_CurrentSongIndex];
 
             /// Save
             MMConfig.Instance.LastPlayingSongPath = l_MusicToLoad.GetSongPath();
             MMConfig.Instance.Save();
 
-            m_FastCancellationToken.Cancel();
-            l_MusicToLoad.GetAudioAsync(m_FastCancellationToken, (p_AudioClip) => {
-                CP_SDK.Unity.MTCoroutineStarter.EnqueueFromThread(Coroutine_LoadAudioClip(p_OnSceneTransition, l_MusicToLoad, p_AudioClip));
-            }, () => StartNextMusic());
+            CancelPendingPlayback();
+            int l_StartSerial = m_FastCancellationToken.Serial;
+            l_MusicToLoad.GetAudioAsync(m_FastCancellationToken, p_AudioClip =>
+            {
+                if (IsCurrentLoad(l_StartSerial))
+                    MTCoroutineStarter.EnqueueFromThread(
+                        Coroutine_LoadAudioClip(p_OnSceneTransition, l_MusicToLoad, p_AudioClip, l_StartSerial));
+            }, () =>
+            {
+                if (IsCurrentLoad(l_StartSerial))
+                    StartNextMusic();
+            });
         }
+
+        private void CancelPendingPlayback()
+        {
+            m_FastCancellationToken.Cancel();
+            if (m_WaitAndPlayNextSongCoroutine != null)
+            {
+                MTCoroutineStarter.Stop(m_WaitAndPlayNextSongCoroutine);
+                m_WaitAndPlayNextSongCoroutine = null;
+            }
+        }
+
+        private bool IsCurrentLoad(int p_StartSerial)
+            => !m_FastCancellationToken.IsCancelled(p_StartSerial)
+            && IsEnabled && ChatPlexSDK.ActiveGenericScene == EGenericScene.Menu;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -495,24 +564,39 @@ namespace ChatPlexMod_MenuMusic
             yield return new WaitUntil(() => m_MusicProvider != null && m_MusicProvider.IsReady);
             p_Callback?.Invoke();
         }
+
+        /// <summary>
+        /// Menu scenes can create a new player after the scene change notification.
+        /// </summary>
+        private bool TryGetPreviewPlayer()
+        {
+            if (m_PreviewPlayer && m_PreviewPlayer.isActiveAndEnabled)
+                return true;
+
+            SongPreviewPlayer l_Player = Resources.FindObjectsOfTypeAll<SongPreviewPlayer>()
+                .FirstOrDefault(x => x.isActiveAndEnabled);
+            if (!l_Player)
+                return false;
+
+            m_PreviewPlayer     = l_Player;
+            m_OriginalMenuMusic = l_Player._defaultAudioClip;
+            return true;
+        }
+
         /// <summary>
         /// Load the song into the preview player
         /// </summary>
         /// <param name="p_OnSceneTransition">On scene transition?</param>
         /// <returns></returns>
-        private IEnumerator Coroutine_LoadAudioClip(bool p_OnSceneTransition, Data.Music p_Music, AudioClip p_AudioClip)
+        private IEnumerator Coroutine_LoadAudioClip(
+            bool      p_OnSceneTransition,
+            Music     p_Music,
+            AudioClip p_AudioClip,
+            int       p_StartSerial)
         {
-            if (m_WaitAndPlayNextSongCoroutine != null)
-            {
-                CP_SDK.Unity.MTCoroutineStarter.Stop(m_WaitAndPlayNextSongCoroutine);
-                m_WaitAndPlayNextSongCoroutine = null;
-            }
-
-            /// Skip if it's not the menu
-            if (CP_SDK.ChatPlexSDK.ActiveGenericScene != CP_SDK.EGenericScene.Menu)
+            yield return new WaitUntil(() => !IsCurrentLoad(p_StartSerial) || TryGetPreviewPlayer());
+            if (!IsCurrentLoad(p_StartSerial))
                 yield break;
-
-            yield return new WaitUntil(() => m_PreviewPlayer = Resources.FindObjectsOfTypeAll<SongPreviewPlayer>().First());
 
             if (p_OnSceneTransition)
             {
@@ -520,60 +604,50 @@ namespace ChatPlexMod_MenuMusic
                     m_PreviewPlayer.FadeOut(m_PreviewPlayer._crossFadeToDefaultSpeed);
 
                 yield return new WaitForSeconds(2f);
+                if (!IsCurrentLoad(p_StartSerial))
+                    yield break;
             }
 
-            /// Skip if it's not the menu
-            if (CP_SDK.ChatPlexSDK.ActiveGenericScene != CP_SDK.EGenericScene.Menu)
-                yield break;
-
-            m_CurrentMusic          = p_Music;
-            m_CurrentMusicAudioClip = p_AudioClip;
-
-            if (m_PreviewPlayer != null && m_PreviewPlayer && m_CurrentMusicAudioClip != null)
+            if (m_PreviewPlayer && p_AudioClip)
             {
                 /// Wait that the song is loaded in background
-                while (m_CurrentMusicAudioClip.loadState != AudioDataLoadState.Loaded
-                    && m_CurrentMusicAudioClip.loadState != AudioDataLoadState.Failed)
+                while (p_AudioClip.loadState != AudioDataLoadState.Loaded
+                    && p_AudioClip.loadState != AudioDataLoadState.Failed)
                 {
                     yield return null;
+                    if (!IsCurrentLoad(p_StartSerial) || !m_PreviewPlayer || !p_AudioClip)
+                        yield break;
                 }
 
-                /// Check if we changed scene during loading
-                if (!m_PreviewPlayer || CP_SDK.ChatPlexSDK.ActiveGenericScene != CP_SDK.EGenericScene.Menu)
-                    yield break;
-
-                if (m_CurrentMusicAudioClip.loadState == AudioDataLoadState.Loaded)
+                if (p_AudioClip.loadState == AudioDataLoadState.Loaded)
                 {
                     bool l_Failed = false;
 
                     try
                     {
-                        if (m_WaitAndPlayNextSongCoroutine != null)
-                        {
-                            CP_SDK.Unity.MTCoroutineStarter.Stop(m_WaitAndPlayNextSongCoroutine);
-                            m_WaitAndPlayNextSongCoroutine = null;
-                        }
-
+                        m_CurrentMusic                    = p_Music;
+                        m_CurrentMusicAudioClip           = p_AudioClip;
                         m_PreviewPlayer._defaultAudioClip = m_CurrentMusicAudioClip;
 
-                        var l_Volume = MMConfig.Instance.PlaybackVolume;
-                        if (CP_SDK.ChatPlexSDK.GetModules().Any(x => x.Name == "Audio Tweaker"))
-                            l_Volume = 1.0f;
+                        float l_StartTime =
+                            MMConfig.Instance.StartSongFromBeginning || m_CurrentMusicAudioClip.length < 60
+                                ? 0f
+                                : Mathf.Max(
+                                    Random.Range(m_CurrentMusicAudioClip.length * 0.2f,
+                                                 m_CurrentMusicAudioClip.length * 0.8f), 0.0f);
 
-                        m_PreviewPlayer._ambientVolumeScale = l_Volume;
-                        m_PreviewPlayer._volumeScale        = l_Volume;
+                        // CrossfadeTo takes mixer gain in dB and resets the player's linear scale.
+                        m_PreviewPlayer.CrossfadeTo(m_CurrentMusicAudioClip, AudioManager.kDefaultMusicVolume,
+                                                    l_StartTime, -1f, null);
 
-                        float l_StartTime = (MMConfig.Instance.StartSongFromBeginning || m_CurrentMusicAudioClip.length < 60) ? 0f : Mathf.Max(UnityEngine.Random.Range(m_CurrentMusicAudioClip.length * 0.2f, m_CurrentMusicAudioClip.length * 0.8f), 0.0f);
-
-                        m_PreviewPlayer.CrossfadeTo(m_CurrentMusicAudioClip, l_Volume, l_StartTime, -1f, () => { });
-
-                        m_BackupTimeClip    = m_CurrentMusicAudioClip;
-                        m_BackupTime        = l_StartTime;
+                        m_BackupTimeClip = m_CurrentMusicAudioClip;
+                        m_BackupTime     = l_StartTime;
 
                         if (m_PlayerFloatingPanelView != null)
                             m_PlayerFloatingPanelView.OnMusicChanged(p_Music);
 
-                        m_WaitAndPlayNextSongCoroutine = CP_SDK.Unity.MTCoroutineStarter.Start(Coroutine_WaitAndPlayNextMusic(m_CurrentMusicAudioClip.length));
+                        m_WaitAndPlayNextSongCoroutine =
+                            MTCoroutineStarter.Start(Coroutine_WaitAndPlayNextMusic(m_CurrentMusicAudioClip.length));
                     }
                     catch (Exception p_Exception)
                     {
@@ -589,10 +663,8 @@ namespace ChatPlexMod_MenuMusic
                         yield return new WaitForSeconds(2f);
 
                         /// Try next music if loading failed
-                        if (CP_SDK.ChatPlexSDK.ActiveGenericScene == CP_SDK.EGenericScene.Menu)
+                        if (IsCurrentLoad(p_StartSerial))
                             StartNextMusic();
-
-                        yield break;
                     }
                 }
                 /// Try next music if loading failed
@@ -600,6 +672,7 @@ namespace ChatPlexMod_MenuMusic
                     StartNextMusic();
             }
         }
+
         /// <summary>
         /// Wait and play next music
         /// </summary>
@@ -607,78 +680,60 @@ namespace ChatPlexMod_MenuMusic
         /// <returns></returns>
         private IEnumerator Coroutine_WaitAndPlayNextMusic(float p_EndTime)
         {
-            var l_Interval          = 1f / 16f;
-            var l_Waiter            = new WaitForSeconds(l_Interval);
+            float l_Interval = 1f / 16f;
+            var   l_Waiter   = new WaitForSeconds(l_Interval);
 
             do
             {
                 /// Skip if it's not the menu
-                if (CP_SDK.ChatPlexSDK.ActiveGenericScene != CP_SDK.EGenericScene.Menu || !m_PreviewPlayer)
+                if (ChatPlexSDK.ActiveGenericScene != EGenericScene.Menu || !m_PreviewPlayer)
                 {
                     m_WaitAndPlayNextSongCoroutine = null;
                     yield break;
                 }
 
-                var l_ChannelsController = m_PreviewPlayer._audioSourceControllers;
-                if (l_ChannelsController != null)
+                // Fading or muted channels can still hold the previous track during a map preview.
+                int l_ActiveChannel = m_PreviewPlayer._activeChannel;
+                if (l_ActiveChannel >= 0 && m_PreviewPlayer.activeAudioClip == m_CurrentMusicAudioClip)
                 {
-                    for (var l_I = 0; l_I < l_ChannelsController.Length; ++l_I)
+                    AudioSource l_Channel = m_PreviewPlayer._audioSourceControllers[l_ActiveChannel].audioSource;
+                    if (!m_IsPaused && !l_Channel.isPlaying)
+                        l_Channel.UnPause();
+
+                    if (l_Channel.isPlaying)
                     {
-                        var l_ChannelController = l_ChannelsController[l_I];
-                        var l_Channel           = l_ChannelController.audioSource;
-
-                        if (!m_IsPaused
-                            && !l_Channel.isPlaying
-                            && l_Channel.clip == m_CurrentMusicAudioClip
-                            && Array.IndexOf(l_ChannelsController, l_ChannelController) == m_PreviewPlayer._activeChannel)
+                        if (m_BackupTimeClip == null || m_BackupTimeClip != m_CurrentMusicAudioClip)
                         {
-                            l_Channel.UnPause();
+                            m_BackupTimeClip = m_CurrentMusicAudioClip;
+                            m_BackupTime     = l_Channel.time;
                         }
+                        else if (Mathf.Abs(l_Channel.time - m_BackupTime) > 1f)
+                            l_Channel.time = m_BackupTime;
+                        else
+                            m_BackupTime = l_Channel.time;
 
-                        if (l_Channel.isPlaying && l_Channel.clip == m_CurrentMusicAudioClip)
+                        if (m_IsPaused)
+                            l_Channel.Pause();
+
+                        if (Mathf.Abs(p_EndTime - l_Channel.time) <
+                            (MMConfig.Instance.LoopCurrentMusic ? l_Interval : 3f))
                         {
-                            if (m_BackupTimeClip == null || m_BackupTimeClip != m_CurrentMusicAudioClip)
+                            if (MMConfig.Instance.LoopCurrentMusic && l_Channel.clip.length >= 10f)
                             {
-                                m_BackupTimeClip = m_CurrentMusicAudioClip;
-                                m_BackupTime     = l_Channel.time;
+                                l_Channel.time = 0f;
+                                m_BackupTime   = 0f;
                             }
-                            else if (Mathf.Abs(l_Channel.time - m_BackupTime) > 1f)
-                                l_Channel.time = m_BackupTime;
                             else
-                                m_BackupTime = l_Channel.time;
-
-                            if (m_IsPaused)
-                                l_Channel.Pause();
-                            else
-                            {
-                                var l_Volume = MMConfig.Instance.PlaybackVolume;
-                                if (CP_SDK.ChatPlexSDK.GetModules().Any(x => x.Name == "Audio Tweaker"))
-                                    l_Volume = 1.0f;
-
-                                m_PreviewPlayer._ambientVolumeScale = l_Volume;
-                                m_PreviewPlayer._volumeScale        = l_Volume;
-                            }
-
-                            if (Mathf.Abs(p_EndTime - l_Channel.time) < (MMConfig.Instance.LoopCurrentMusic ? l_Interval : 3f))
                             {
                                 m_WaitAndPlayNextSongCoroutine = null;
-                                if (MMConfig.Instance.LoopCurrentMusic && l_Channel.clip.length >= 10f)
-                                {
-                                    l_Channel.time = 0f;
-                                    m_BackupTime   = 0f;
-                                }
-                                else
-                                {
-                                    StartNextMusic();
-                                    yield break;
-                                }
+                                StartNextMusic();
+                                yield break;
                             }
                         }
                     }
                 }
 
                 yield return l_Waiter;
-
             } while (true);
         }
     }

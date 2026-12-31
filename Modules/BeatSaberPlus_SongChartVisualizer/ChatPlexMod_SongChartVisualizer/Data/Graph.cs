@@ -8,9 +8,9 @@ namespace ChatPlexMod_SongChartVisualizer.Data
     internal class Graph
     {
         internal GraphPoint[] Points;
-        internal float SongDuration;
-        internal float MinY;
-        internal float MaxY;
+        internal float        SongDuration;
+        internal float        MinY;
+        internal float        MaxY;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -21,30 +21,33 @@ namespace ChatPlexMod_SongChartVisualizer.Data
         /// <param name="p_SongDuration">Song duration</param>
         internal Graph(float p_SongDuration)
         {
-            SongDuration    = p_SongDuration;
-            MinY            = 0.0f;
-            MaxY            = 0.0f;
+            SongDuration = p_SongDuration;
+            MinY         = 0.0f;
+            MaxY         = 0.0f;
         }
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
         internal float SongTimeToProgress(float p_SongTime)
-            => (p_SongTime / (SongDuration + 1));
+            => p_SongTime / (SongDuration + 1);
+
         internal int ProgressToIndexLow(float p_Progress)
         {
-            var l_Index = (int)(p_Progress * (float)SongChartVisualizer.MaxPoints);
+            int l_Index = (int)(p_Progress * SongChartVisualizer.MaxPoints);
             return Mathf.Clamp(l_Index, 0, SongChartVisualizer.MaxPoints - 1);
         }
+
         internal float ProgressToIndexRelativeVirtual(float p_Progress)
         {
-            var l_RelativeVirtual = p_Progress * (float)SongChartVisualizer.MaxPoints;
-            return (float)l_RelativeVirtual - (int)l_RelativeVirtual;
+            float l_RelativeVirtual = p_Progress * SongChartVisualizer.MaxPoints;
+            return l_RelativeVirtual - (int)l_RelativeVirtual;
         }
+
         internal int ProgressToIndexHi(float p_Progress)
         {
-            var l_Index = (int)(p_Progress * (float)SongChartVisualizer.MaxPoints) + 1;
-            return Mathf.Clamp(l_Index, 0, SongChartVisualizer.MaxPoints - 1);
+            int l_Index = (int)(p_Progress * SongChartVisualizer.MaxPoints) + 1;
+            return Mathf.Clamp(l_Index, 0, SongChartVisualizer.MaxPoints    - 1);
         }
     }
 }

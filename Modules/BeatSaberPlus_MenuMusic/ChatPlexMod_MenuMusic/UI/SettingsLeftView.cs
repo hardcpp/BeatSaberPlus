@@ -1,4 +1,7 @@
-﻿using CP_SDK.XUI;
+﻿using CP_SDK;
+using CP_SDK.UI;
+using CP_SDK.XUI;
+using TMPro;
 using UnityEngine;
 
 namespace ChatPlexMod_MenuMusic.UI
@@ -6,11 +9,11 @@ namespace ChatPlexMod_MenuMusic.UI
     /// <summary>
     /// Settings left view
     /// </summary>
-    internal sealed class SettingsLeftView : CP_SDK.UI.ViewController<SettingsLeftView>
+    internal sealed class SettingsLeftView : ViewController<SettingsLeftView>
     {
         private static readonly string s_InformationStr =
-                      "<b>Thanks to <b>Lunikc</b> for original idea</b>" + "\n" +
-                     $"Custom music folder is: UserData/{CP_SDK.ChatPlexSDK.ProductName}Plus/MenuMusic/CustomMusic";
+            "<b>Thanks to <b>Lunikc</b> for original idea</b>" + "\n" +
+            $"Custom music folder is: UserData/{ChatPlexSDK.ProductName}Plus/MenuMusic/CustomMusic";
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -18,26 +21,24 @@ namespace ChatPlexMod_MenuMusic.UI
         /// <summary>
         /// On view creation
         /// </summary>
-        protected override sealed void OnViewCreation()
+        protected override void OnViewCreation()
         {
             Templates.FullRectLayout(
-                Templates.TitleBar("Information / Credits"),
-
-                Templates.ScrollableInfos(50,
-                    XUIText.Make(s_InformationStr)
-                        .SetAlign(TMPro.TextAlignmentOptions.Left)
-                ),
-
-                Templates.ExpandedButtonsLine(
-                    XUIPrimaryButton.Make("Reset", OnResetButton),
-                    XUIPrimaryButton.Make("Reload", OnReloadButton)
-                ),
-                Templates.ExpandedButtonsLine(
-                    XUISecondaryButton.Make("Documentation", OnDocumentationButton)
+                    Templates.TitleBar("Information / Credits"),
+                    Templates.ScrollableInfos(50,
+                                              XUIText.Make(s_InformationStr)
+                                                  .SetAlign(TextAlignmentOptions.Left)
+                    ),
+                    Templates.ExpandedButtonsLine(
+                        XUIPrimaryButton.Make("Reset",  OnResetButton),
+                        XUIPrimaryButton.Make("Reload", OnReloadButton)
+                    ),
+                    Templates.ExpandedButtonsLine(
+                        XUISecondaryButton.Make("Documentation", OnDocumentationButton)
+                    )
                 )
-            )
-            .SetBackground(true, null, true)
-            .BuildUI(transform);
+                .SetBackground(true, null, true)
+                .BuildUI(transform);
         }
 
         ////////////////////////////////////////////////////////////////////////////
@@ -48,7 +49,7 @@ namespace ChatPlexMod_MenuMusic.UI
         /// </summary>
         private void OnResetButton()
         {
-            ShowConfirmationModal("<color=yellow><b>Do you really want to reset\nall Menu Music settings?", (p_Confirm) =>
+            ShowConfirmationModal("<color=yellow><b>Do you really want to reset\nall Menu Music settings?", p_Confirm =>
             {
                 if (!p_Confirm)
                     return;
@@ -62,6 +63,7 @@ namespace ChatPlexMod_MenuMusic.UI
                 OnReloadButton();
             });
         }
+
         /// <summary>
         /// Reload songs
         /// </summary>

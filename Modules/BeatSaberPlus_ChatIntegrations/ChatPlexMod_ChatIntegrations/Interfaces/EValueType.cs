@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace ChatPlexMod_ChatIntegrations.Interfaces
+﻿namespace ChatPlexMod_ChatIntegrations.Interfaces
 {
     /// <summary>
     /// Value type

@@ -1,4 +1,6 @@
-﻿namespace BeatSaberPlus_NoteTweaker
+﻿using CP_SDK.Logging;
+
+namespace BeatSaberPlus_NoteTweaker
 {
     /// <summary>
     /// Logger instance holder
@@ -8,6 +10,6 @@
         /// <summary>
         /// Logger instance
         /// </summary>
-        internal static CP_SDK.Logging.ILogger Instance;
+        internal static ILogger Instance;
     }
 }

@@ -1,20 +1,22 @@
-﻿using HarmonyLib;
+﻿using System;
+using HarmonyLib;
+using UnityEngine;
 
 namespace ChatPlexMod_MenuMusic.Patches
 {
-    /// <summary>
-    /// PauseController patcher
-    /// </summary>
     [HarmonyPatch(typeof(SongPreviewPlayer))]
-    [HarmonyPatch(nameof(SongPreviewPlayer.CrossfadeToNewDefault))]
-    internal class PSongPreviewPlayer : PauseController
+    internal static class PSongPreviewPlayer
     {
+        [HarmonyPrefix]
+        [HarmonyPatch(nameof(SongPreviewPlayer.CrossfadeToNewDefault))]
         internal static bool Prefix()
-        {
-            if (MMConfig.Instance.Enabled)
-                return false;   ///< Skip original function
+            => !MMConfig.Instance.Enabled;
 
-            return true; ///< Continue to original function
-        }
+        // Both song-list previews and the automatic return to menu music use this overload.
+        [HarmonyPostfix]
+        [HarmonyPatch(nameof(SongPreviewPlayer.CrossfadeTo), typeof(AudioClip), typeof(float), typeof(float),
+                      typeof(float), typeof(bool), typeof(Action))]
+        internal static void Postfix(SongPreviewPlayer __instance)
+            => MenuMusic.Instance?.ApplyPlaybackVolume(__instance);
     }
 }

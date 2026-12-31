@@ -1,20 +1,22 @@
-﻿using CP_SDK;
-using CP_SDK.XUI;
-using System;
+﻿using System;
 using System.Linq;
+using ChatPlexMod_ChatIntegrations.Interfaces;
+using CP_SDK;
+using CP_SDK.Misc;
+using CP_SDK.UI;
+using CP_SDK.XUI;
 
 namespace ChatPlexMod_ChatIntegrations.UI.Modals
 {
     /// <summary>
     /// Event create modal
     /// </summary>
-    internal sealed class EventCreateModal : CP_SDK.UI.IModal
+    internal sealed class EventCreateModal : IModal
     {
-        private XUIDropdown  m_Type = null;
-        private XUITextInput m_Name = null;
-
-        private Action<Interfaces.IEventBase>   m_Callback = null;
-        private string                          m_Selected = null;
+        private Action<IEventBase> m_Callback;
+        private XUITextInput       m_Name;
+        private string             m_Selected;
+        private XUIDropdown        m_Type;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -28,31 +30,28 @@ namespace ChatPlexMod_ChatIntegrations.UI.Modals
                 return;
 
             Templates.ModalRectLayout(
-                XUIText.Make("What kind of event do you want to create?"),
-
-                XUIDropdown.Make()
-                    .SetOptions(ChatIntegrations.RegisteredEventTypes.ToList())
-                    .OnValueChanged((_, p_Selected) => m_Selected = p_Selected)
-                    .Bind(ref m_Type),
-
-                XUITextInput.Make("", "Name...")
-                    .Bind(ref m_Name),
-
-                XUIHLayout.Make(
-                    XUISecondaryButton.Make("Cancel", OnCancelButton).SetWidth(30f),
-                    XUIPrimaryButton.Make("Create", OnCreateButton).SetWidth(30f)
+                    XUIText.Make("What kind of event do you want to create?"),
+                    XUIDropdown.Make()
+                        .SetOptions(ChatIntegrations.RegisteredEventTypes.ToList())
+                        .OnValueChanged((_, p_Selected) => m_Selected = p_Selected)
+                        .Bind(ref m_Type),
+                    XUITextInput.Make("", "Name...")
+                        .Bind(ref m_Name),
+                    XUIHLayout.Make(
+                            XUISecondaryButton.Make("Cancel", OnCancelButton).SetWidth(30f),
+                            XUIPrimaryButton.Make("Create", OnCreateButton).SetWidth(30f)
+                        )
+                        .SetPadding(0)
                 )
-                .SetPadding(0)
-            )
-            .SetWidth(90.0f)
-            .BuildUI(transform);
+                .SetWidth(90.0f)
+                .BuildUI(transform);
         }
+
         /// <summary>
         /// On modal close
         /// </summary>
         public override void OnClose()
         {
-
         }
 
         ////////////////////////////////////////////////////////////////////////////
@@ -62,10 +61,7 @@ namespace ChatPlexMod_ChatIntegrations.UI.Modals
         /// Init
         /// </summary>
         /// <param name="p_Callback">Callback</param>
-        public void Init(Action<Interfaces.IEventBase> p_Callback)
-        {
-            m_Callback = p_Callback;
-        }
+        public void Init(Action<IEventBase> p_Callback) => m_Callback = p_Callback;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -73,10 +69,8 @@ namespace ChatPlexMod_ChatIntegrations.UI.Modals
         /// <summary>
         /// On cancel button
         /// </summary>
-        private void OnCancelButton()
-        {
-            VController.CloseModal(this);
-        }
+        private void OnCancelButton() => VController.CloseModal(this);
+
         /// <summary>
         /// On create button
         /// </summary>
@@ -84,12 +78,12 @@ namespace ChatPlexMod_ChatIntegrations.UI.Modals
         {
             try
             {
-                var l_NewEvent = ChatIntegrations.CreateEvent(m_Selected);
+                IEventBase l_NewEvent = ChatIntegrations.CreateEvent(m_Selected);
                 if (l_NewEvent != null)
                 {
-                    var l_Name = m_Name.Element.GetValue();
+                    string l_Name = m_Name.Element.GetValue();
                     if (string.IsNullOrEmpty(l_Name))
-                        l_Name = "New " + m_Selected + " " + CP_SDK.Misc.Time.UnixTimeNow();
+                        l_Name = "New " + m_Selected + " " + Time.UnixTimeNow();
 
                     l_NewEvent.GenericModel.Name = l_Name;
 
@@ -97,10 +91,14 @@ namespace ChatPlexMod_ChatIntegrations.UI.Modals
 
                     VController.CloseModal(this);
 
-                    try { m_Callback?.Invoke(l_NewEvent); }
-                    catch (System.Exception l_Exception)
+                    try
                     {
-                        ChatPlexSDK.Logger.Error($"[ChatPlexMod_ChatIntegrations.UI][EventCreateModal.OnCreateButton] Error:");
+                        m_Callback?.Invoke(l_NewEvent);
+                    }
+                    catch (Exception l_Exception)
+                    {
+                        ChatPlexSDK.Logger.Error(
+                            "[ChatPlexMod_ChatIntegrations.UI][EventCreateModal.OnCreateButton] Error:");
                         ChatPlexSDK.Logger.Error(l_Exception);
                     }
                 }
@@ -110,12 +108,12 @@ namespace ChatPlexMod_ChatIntegrations.UI.Modals
                     VController.ShowMessageModal("No type selected!");
                 }
             }
-            catch (System.Exception l_Exception)
+            catch (Exception l_Exception)
             {
                 VController.CloseModal(this);
                 VController.ShowMessageModal("Unknown error!");
 
-                ChatPlexSDK.Logger.Error($"[ChatPlexMod_ChatIntegrations.UI][EventCreateModal.OnCreateButton] Error:");
+                ChatPlexSDK.Logger.Error("[ChatPlexMod_ChatIntegrations.UI][EventCreateModal.OnCreateButton] Error:");
                 ChatPlexSDK.Logger.Error(l_Exception);
             }
         }

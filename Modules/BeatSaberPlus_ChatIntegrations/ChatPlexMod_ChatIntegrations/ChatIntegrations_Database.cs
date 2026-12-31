@@ -1,7 +1,11 @@
-﻿using Newtonsoft.Json.Linq;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Text;
+using CP_SDK;
+using CP_SDK.Misc;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace ChatPlexMod_ChatIntegrations
 {
@@ -23,52 +27,58 @@ namespace ChatPlexMod_ChatIntegrations
             if (!File.Exists(s_DATABASE_FILE))
                 return false;
 
-            if (CIConfig.Instance.LastBackup != CP_SDK.ChatPlexSDK.ProductVersion)
+            if (CIConfig.Instance.LastBackup != ChatPlexSDK.ProductVersion)
             {
                 try
                 {
-                    var l_DatabaseFolder    = Path.GetDirectoryName(s_DATABASE_FILE);
-                    var l_BackupFolder      = Path.Combine(l_DatabaseFolder, "Backup");
+                    string l_DatabaseFolder = Path.GetDirectoryName(s_DATABASE_FILE);
+                    string l_BackupFolder   = Path.Combine(l_DatabaseFolder, "Backup");
 
                     if (!Directory.Exists(l_BackupFolder))
                         Directory.CreateDirectory(l_BackupFolder);
 
-                    File.Copy(s_DATABASE_FILE, Path.Combine(l_BackupFolder, $"backup_pre_{CP_SDK.ChatPlexSDK.ProductVersion}.json"));
+                    File.Copy(s_DATABASE_FILE,
+                              Path.Combine(l_BackupFolder, $"backup_pre_{ChatPlexSDK.ProductVersion}.json"));
                 }
-                catch (System.Exception)
+                catch (Exception)
                 {
-
                 }
 
-                CIConfig.Instance.LastBackup = CP_SDK.ChatPlexSDK.ProductVersion;
+                CIConfig.Instance.LastBackup = ChatPlexSDK.ProductVersion;
                 CIConfig.Instance.Save();
             }
 
             string l_JSONContent = File.ReadAllText(s_DATABASE_FILE, Encoding.Unicode);
             try
             {
-                var l_JSON = JObject.Parse(l_JSONContent);
+                JObject l_JSON = JObject.Parse(l_JSONContent);
 
                 if (!l_JSON.ContainsKey("Events") || l_JSON["Events"].Type != JTokenType.Array)
                     return false;
 
                 var l_Events = l_JSON["Events"] as JArray;
                 foreach (JObject l_Event in l_Events)
-                    AddEventFromSerialized(l_Event, false, false, out var _);
+                    AddEventFromSerialized(l_Event, false, false, out _);
 
                 return true;
             }
-            catch (System.Exception l_Exception)
+            catch (Exception l_Exception)
             {
                 Logger.Instance?.Error("[ChatPlexMod_ChatIntegrations][ChatIntegrations.LoadDatabase] Failed");
                 Logger.Instance?.Error(l_Exception);
 
-                try { File.Move(s_DATABASE_FILE, s_DATABASE_FILE + CP_SDK.Misc.Time.UnixTimeNow()); }
-                catch { }
+                try
+                {
+                    File.Move(s_DATABASE_FILE, s_DATABASE_FILE + Time.UnixTimeNow());
+                }
+                catch
+                {
+                }
             }
 
             return false;
         }
+
         /// <summary>
         /// Save database
         /// </summary>
@@ -86,23 +96,28 @@ namespace ChatPlexMod_ChatIntegrations
                     l_OldJSONContent = File.ReadAllText(s_DATABASE_FILE, Encoding.Unicode);
 
                 /// Serialize everything
-                var l_Object = new JObject()
+                var l_Object = new JObject
                 {
                     ["Events"] = JArray.FromObject(m_Events.Select(x => x.Serialize()).ToArray())
                 };
 
                 /// Save new database
-                File.WriteAllText(s_DATABASE_FILE, l_Object.ToString(Newtonsoft.Json.Formatting.Indented), Encoding.Unicode);
+                File.WriteAllText(s_DATABASE_FILE, l_Object.ToString(Formatting.Indented), Encoding.Unicode);
             }
-            catch (System.Exception l_Exception)
+            catch (Exception l_Exception)
             {
                 Logger.Instance?.Error("[ChatPlexMod_ChatIntegrations][ChatIntegrations.SaveDatabase] Failed");
                 Logger.Instance?.Error(l_Exception);
 
                 if (!string.IsNullOrEmpty(l_OldJSONContent))
                 {
-                    try { File.WriteAllText(s_DATABASE_FILE + CP_SDK.Misc.Time.UnixTimeNow(), l_OldJSONContent, Encoding.Unicode); }
-                    catch { }
+                    try
+                    {
+                        File.WriteAllText(s_DATABASE_FILE + Time.UnixTimeNow(), l_OldJSONContent, Encoding.Unicode);
+                    }
+                    catch
+                    {
+                    }
                 }
             }
         }
@@ -117,7 +132,7 @@ namespace ChatPlexMod_ChatIntegrations
         /// <returns></returns>
         internal static string GetPatchedTypeName(string p_Input)
         {
-            var l_Index = p_Input.LastIndexOf('.');
+            int l_Index = p_Input.LastIndexOf('.');
             if (l_Index == -1)
                 return p_Input;
 

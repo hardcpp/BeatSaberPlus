@@ -6,8 +6,10 @@ namespace ChatPlexMod_ChatIntegrations.Models.Conditions
     {
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public bool PerUser = true;
+
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public uint CooldownTime = 10;
+
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public bool NotifyUser = true;
     }

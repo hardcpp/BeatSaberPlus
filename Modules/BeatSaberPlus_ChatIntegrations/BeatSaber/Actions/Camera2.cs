@@ -1,19 +1,20 @@
-﻿//#define NO_CAMERA2
-
-using CP_SDK.XUI;
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
+using ChatPlexMod_ChatIntegrations.Enums;
+using ChatPlexMod_ChatIntegrations.Interfaces;
+using ChatPlexMod_ChatIntegrations.Models;
+using CP_SDK.Chat;
+using CP_SDK.XUI;
 using UnityEngine;
 
 namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Actions
 {
     public class Camera2_SwitchToDefaultScene
-        : ChatPlexMod_ChatIntegrations.Interfaces.IAction<Camera2_SwitchToDefaultScene, ChatPlexMod_ChatIntegrations.Models.Action>
+        : IAction<Camera2_SwitchToDefaultScene, Action>
     {
-        public override string  Description             => "Switch to default camera2 scene";
-        public override string  UIPlaceHolder           => "Switch to default camera2 scene";
-        public override bool    UIPlaceHolderTestButton => true;
+        public override string Description             => "Switch to default camera2 scene";
+        public override string UIPlaceHolder           => "Switch to default camera2 scene";
+        public override bool   UIPlaceHolderTestButton => true;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -21,10 +22,8 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Actions
         protected override void OnUIPlaceholderTestButton()
         {
             if (!ModPresence.Camera2)
-            {
-                CP_SDK.Chat.Service.Multiplexer?.InternalBroadcastSystemMessage("ChatIntegrations: Action failed, Camera2 mod is missing!");
-                return;
-            }
+                Service.Multiplexer?.InternalBroadcastSystemMessage(
+                    "ChatIntegrations: Action failed, Camera2 mod is missing!");
 
 #if !NO_CAMERA2
             Camera2.SDK.Scenes.ShowNormalScene();
@@ -34,12 +33,13 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Actions
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        public override IEnumerator Eval(ChatPlexMod_ChatIntegrations.Models.EventContext p_Context)
+        public override IEnumerator Eval(EventContext p_Context)
         {
             if (!ModPresence.Camera2)
             {
                 p_Context.HasActionFailed = true;
-                CP_SDK.Chat.Service.Multiplexer?.InternalBroadcastSystemMessage("ChatIntegrations: Action failed, Camera2 mod is missing!");
+                Service.Multiplexer?.InternalBroadcastSystemMessage(
+                    "ChatIntegrations: Action failed, Camera2 mod is missing!");
                 yield break;
             }
 
@@ -55,9 +55,9 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Actions
     ////////////////////////////////////////////////////////////////////////////
 
     public class Camera2_SwitchToScene
-        : ChatPlexMod_ChatIntegrations.Interfaces.IAction<Camera2_SwitchToScene, Models.Actions.Camera2_SwitchToScene>
+        : IAction<Camera2_SwitchToScene, Models.Actions.Camera2_SwitchToScene>
     {
-        private XUIDropdown m_Scene = null;
+        private XUIDropdown m_Scene;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -67,10 +67,10 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Actions
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        public override sealed void BuildUI(Transform p_Parent)
+        public sealed override void BuildUI(Transform p_Parent)
         {
-            var l_Choices           = new List<string>() { "<i>None</i>" };
-            var l_SelectedChoice    = "<i>None</i>";
+            var    l_Choices        = new List<string> { "<i>None</i>" };
+            string l_SelectedChoice = "<i>None</i>";
 
             if (ModPresence.Camera2)
             {
@@ -82,7 +82,8 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Actions
                     l_Choices.Add("<i>None</i>");
             }
             else if (!ModPresence.Camera2)
-                CP_SDK.Chat.Service.Multiplexer?.InternalBroadcastSystemMessage("ChatIntegrations: Action failed, Camera2 mod is missing!");
+                Service.Multiplexer?.InternalBroadcastSystemMessage(
+                    "ChatIntegrations: Action failed, Camera2 mod is missing!");
 
             for (int l_I = 0; l_I < l_Choices.Count; ++l_I)
             {
@@ -93,15 +94,14 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Actions
                 break;
             }
 
-            XUIElements = new IXUIElement[]
+            XUIElements = new[]
             {
                 Templates.SettingsHGroup("Scene",
-                    XUIDropdown.Make()
-                        .SetOptions(l_Choices).SetValue(l_SelectedChoice)
-                        .OnValueChanged((_, __) => OnSettingChanged())
-                        .Bind(ref m_Scene)
+                                         XUIDropdown.Make()
+                                             .SetOptions(l_Choices).SetValue(l_SelectedChoice)
+                                             .OnValueChanged((_, __) => OnSettingChanged())
+                                             .Bind(ref m_Scene)
                 ),
-
                 XUIPrimaryButton.Make("Test", OnTestButton)
             };
 
@@ -111,10 +111,7 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Actions
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        private void OnSettingChanged()
-        {
-            Model.SceneName = m_Scene.Element.GetValue();
-        }
+        private void OnSettingChanged() => Model.SceneName = m_Scene.Element.GetValue();
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -123,7 +120,8 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Actions
         {
             if (!ModPresence.Camera2)
             {
-                CP_SDK.Chat.Service.Multiplexer?.InternalBroadcastSystemMessage("ChatIntegrations: Action failed, Camera2 mod is missing!");
+                Service.Multiplexer?.InternalBroadcastSystemMessage(
+                    "ChatIntegrations: Action failed, Camera2 mod is missing!");
                 return;
             }
 
@@ -132,18 +130,20 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Actions
                 Camera2.SDK.Scenes.SwitchToCustomScene(Model.SceneName);
             else
 #endif
-            CP_SDK.Chat.Service.Multiplexer?.InternalBroadcastSystemMessage($"ChatIntegrations: Event:{Event.GenericModel.Name} Action:Camera2_SwitchToScene Scene:{Model.SceneName} not found!");
+            Service.Multiplexer?.InternalBroadcastSystemMessage(
+                $"ChatIntegrations: Event:{Event.GenericModel.Name} Action:Camera2_SwitchToScene Scene:{Model.SceneName} not found!");
         }
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        public override IEnumerator Eval(ChatPlexMod_ChatIntegrations.Models.EventContext p_Context)
+        public override IEnumerator Eval(EventContext p_Context)
         {
             if (!ModPresence.Camera2)
             {
                 p_Context.HasActionFailed = true;
-                CP_SDK.Chat.Service.Multiplexer?.InternalBroadcastSystemMessage("ChatIntegrations: Action failed, Camera2 mod is missing!");
+                Service.Multiplexer?.InternalBroadcastSystemMessage(
+                    "ChatIntegrations: Action failed, Camera2 mod is missing!");
                 yield break;
             }
 
@@ -154,7 +154,8 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Actions
 #endif
             {
                 p_Context.HasActionFailed = true;
-                CP_SDK.Chat.Service.Multiplexer?.InternalBroadcastSystemMessage($"ChatIntegrations: Event:{Event.GenericModel.Name} Action:Camera2_SwitchToScene Scene:{Model.SceneName} not found!");
+                Service.Multiplexer?.InternalBroadcastSystemMessage(
+                    $"ChatIntegrations: Event:{Event.GenericModel.Name} Action:Camera2_SwitchToScene Scene:{Model.SceneName} not found!");
             }
 
             yield return null;
@@ -165,10 +166,10 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Actions
     ////////////////////////////////////////////////////////////////////////////
 
     public class Camera2_ToggleCamera
-        : ChatPlexMod_ChatIntegrations.Interfaces.IAction<Camera2_ToggleCamera, Models.Actions.Camera2_ToggleCamera>
+        : IAction<Camera2_ToggleCamera, Models.Actions.Camera2_ToggleCamera>
     {
-        private XUIDropdown m_Camera     = null;
-        private XUIDropdown m_ChangeType = null;
+        private XUIDropdown m_Camera;
+        private XUIDropdown m_ChangeType;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -178,16 +179,17 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Actions
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        public override sealed void BuildUI(Transform p_Parent)
+        public sealed override void BuildUI(Transform p_Parent)
         {
-            var l_Choices           = new List<string>() { "<i>None</i>" };
-            var l_SelectedChoice    = "<i>None</i>";
+            var    l_Choices        = new List<string> { "<i>None</i>" };
+            string l_SelectedChoice = "<i>None</i>";
 #if !NO_CAMERA2
             if (ModPresence.Camera2)
                 l_Choices = Camera2.SDK.Cameras.available.ToList<string>();
             else
 #endif
-                CP_SDK.Chat.Service.Multiplexer?.InternalBroadcastSystemMessage("ChatIntegrations: Action failed, Camera2 mod is missing!");
+            Service.Multiplexer?.InternalBroadcastSystemMessage(
+                "ChatIntegrations: Action failed, Camera2 mod is missing!");
 
             for (int l_I = 0; l_I < l_Choices.Count; ++l_I)
             {
@@ -198,21 +200,20 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Actions
                 break;
             }
 
-            XUIElements = new IXUIElement[]
+            XUIElements = new[]
             {
                 Templates.SettingsHGroup("Camera",
-                    XUIDropdown.Make()
-                        .SetOptions(l_Choices).SetValue(l_SelectedChoice)
-                        .OnValueChanged((_, __) => OnSettingChanged())
-                        .Bind(ref m_Camera)
+                                         XUIDropdown.Make()
+                                             .SetOptions(l_Choices).SetValue(l_SelectedChoice)
+                                             .OnValueChanged((_, __) => OnSettingChanged())
+                                             .Bind(ref m_Camera)
                 ),
-
                 Templates.SettingsHGroup("Change type",
-                    XUIDropdown.Make()
-                        .SetOptions(ChatPlexMod_ChatIntegrations.Enums.Toggle.S).SetValue(ChatPlexMod_ChatIntegrations.Enums.Toggle.ToStr(Model.ChangeType)).OnValueChanged((_, __) => OnSettingChanged())
-                        .Bind(ref m_ChangeType)
+                                         XUIDropdown.Make()
+                                             .SetOptions(Toggle.S).SetValue(Toggle.ToStr(Model.ChangeType))
+                                             .OnValueChanged((_, __) => OnSettingChanged())
+                                             .Bind(ref m_ChangeType)
                 ),
-
                 XUIPrimaryButton.Make("Test", OnTestButton)
             };
 
@@ -225,7 +226,7 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Actions
         private void OnSettingChanged()
         {
             Model.CameraName = m_Camera.Element.GetValue();
-            Model.ChangeType = ChatPlexMod_ChatIntegrations.Enums.Toggle.ToEnum(m_ChangeType.Element.GetValue());
+            Model.ChangeType = Toggle.ToEnum(m_ChangeType.Element.GetValue());
         }
 
         ////////////////////////////////////////////////////////////////////////////
@@ -235,7 +236,8 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Actions
         {
             if (!ModPresence.Camera2)
             {
-                CP_SDK.Chat.Service.Multiplexer?.InternalBroadcastSystemMessage("ChatIntegrations: Action failed, Camera2 mod is missing!");
+                Service.Multiplexer?.InternalBroadcastSystemMessage(
+                    "ChatIntegrations: Action failed, Camera2 mod is missing!");
                 return;
             }
 
@@ -258,19 +260,21 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Actions
             else
 #endif
             {
-                CP_SDK.Chat.Service.Multiplexer?.InternalBroadcastSystemMessage($"ChatIntegrations: Event:{Event.GenericModel.Name} Action:Camera2_ToggleCamera Camera:{Model.CameraName} not found!");
+                Service.Multiplexer?.InternalBroadcastSystemMessage(
+                    $"ChatIntegrations: Event:{Event.GenericModel.Name} Action:Camera2_ToggleCamera Camera:{Model.CameraName} not found!");
             }
         }
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        public override IEnumerator Eval(ChatPlexMod_ChatIntegrations.Models.EventContext p_Context)
+        public override IEnumerator Eval(EventContext p_Context)
         {
             if (!ModPresence.Camera2)
             {
                 p_Context.HasActionFailed = true;
-                CP_SDK.Chat.Service.Multiplexer?.InternalBroadcastSystemMessage("ChatIntegrations: Action failed, Camera2 mod is missing!");
+                Service.Multiplexer?.InternalBroadcastSystemMessage(
+                    "ChatIntegrations: Action failed, Camera2 mod is missing!");
                 yield break;
             }
 
@@ -294,7 +298,8 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Actions
 #endif
             {
                 p_Context.HasActionFailed = true;
-                CP_SDK.Chat.Service.Multiplexer?.InternalBroadcastSystemMessage($"ChatIntegrations: Event:{Event.GenericModel.Name} Action:Camera2_ToggleCamera Camera:{Model.CameraName} not found!");
+                Service.Multiplexer?.InternalBroadcastSystemMessage(
+                    $"ChatIntegrations: Event:{Event.GenericModel.Name} Action:Camera2_ToggleCamera Camera:{Model.CameraName} not found!");
             }
 
             yield return null;

@@ -7,6 +7,7 @@ namespace ChatPlexMod_ChatIntegrations.Models.Conditions
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public string SceneName = "";
     }
+
     public class OBS_IsNotInScene : Condition
     {
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]

@@ -1,16 +1,20 @@
-﻿using Newtonsoft.Json.Linq;
-using System;
+﻿using System;
+using CP_SDK_BS.Game;
+using CP_SDK_BS.Game.BeatMaps;
+using CP_SDK_BS.UI.Data;
+using CP_SDK.Misc;
+using Newtonsoft.Json.Linq;
 
 namespace BeatSaberPlus_ChatRequest.Models
 {
     /// <summary>
     /// Song entry
     /// </summary>
-    public class SongEntry : CP_SDK_BS.UI.Data.SongListItem
+    public class SongEntry : SongListItem
     {
-        internal DateTime?      RequestTime     = null;
-        internal string         RequesterName   = "";
-        internal string         Message         = "";
+        internal DateTime? RequestTime;
+        internal string    RequesterName = "";
+        internal string    Message       = "";
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -25,12 +29,16 @@ namespace BeatSaberPlus_ChatRequest.Models
             return new JObject
             {
                 ["key"] = p_SongEntry.BeatSaver_Map?.id ?? p_SongEntry.GetLevelHash(),
-                ["rqt"] = p_SongEntry.RequestTime.HasValue ? CP_SDK.Misc.Time.ToUnixTime(p_SongEntry.RequestTime.Value) : CP_SDK.Misc.Time.UnixTimeNow(),
+                ["rqt"] =
+                    p_SongEntry.RequestTime.HasValue
+                        ? Time.ToUnixTime(p_SongEntry.RequestTime.Value)
+                        : Time.UnixTimeNow(),
                 ["rqn"] = p_SongEntry.RequesterName,
                 ["npr"] = p_SongEntry.TitlePrefix,
                 ["msg"] = p_SongEntry.Message
             };
         }
+
         /// <summary>
         /// Deserialize from JObject
         /// </summary>
@@ -38,11 +46,11 @@ namespace BeatSaberPlus_ChatRequest.Models
         /// <returns></returns>
         internal static SongEntry Deserialize(JObject p_JObject)
         {
-            var l_Key       = p_JObject["key"]?.Value<string>()     ?? "";
-            var l_Time      = p_JObject["rqt"]?.Value<long>()       ?? CP_SDK.Misc.Time.UnixTimeNow();
-            var l_Requester = p_JObject["rqn"]?.Value<string>()     ?? "";
-            var l_Prefix    = p_JObject["npr"]?.Value<string>()     ?? "";
-            var l_Message   = p_JObject["msg"]?.Value<string>()     ?? "";
+            string l_Key       = p_JObject["key"]?.Value<string>() ?? "";
+            long   l_Time      = p_JObject["rqt"]?.Value<long>()   ?? Time.UnixTimeNow();
+            string l_Requester = p_JObject["rqn"]?.Value<string>() ?? "";
+            string l_Prefix    = p_JObject["npr"]?.Value<string>() ?? "";
+            string l_Message   = p_JObject["msg"]?.Value<string>() ?? "";
 
             if (l_Key == "" && p_JObject.ContainsKey("id"))
                 l_Key = p_JObject["id"].Value<int>().ToString("x");
@@ -50,13 +58,13 @@ namespace BeatSaberPlus_ChatRequest.Models
             if (l_Key == "")
                 return null;
 
-            return new SongEntry()
+            return new SongEntry
             {
-                BeatSaver_Map   = CP_SDK_BS.Game.BeatMapsClient.GetFromCacheByKey(l_Key) ?? CP_SDK_BS.Game.BeatMaps.MapDetail.PartialFromKey(l_Key),
-                RequestTime     = CP_SDK.Misc.Time.FromUnixTime(l_Time),
-                RequesterName   = l_Requester,
-                TitlePrefix     = l_Prefix,
-                Message         = l_Message
+                BeatSaver_Map = BeatMapsClient.GetFromCacheByKey(l_Key) ?? MapDetail.PartialFromKey(l_Key),
+                RequestTime   = Time.FromUnixTime(l_Time),
+                RequesterName = l_Requester,
+                TitlePrefix   = l_Prefix,
+                Message       = l_Message
             };
         }
 
@@ -72,13 +80,13 @@ namespace BeatSaberPlus_ChatRequest.Models
 
             if (RequestTime.HasValue)
             {
-                var l_Elapsed = CP_SDK.Misc.Time.UnixTimeNow() - CP_SDK.Misc.Time.ToUnixTime(RequestTime.Value);
-                if (l_Elapsed < (60 * 60))
-                    Tooltip += "\n<align=\"center\">" + Math.Max(1, l_Elapsed / 60).ToString() + " minute(s) ago</align>";
-                else if (l_Elapsed < (60 * 60 * 24))
-                    Tooltip += "\n<align=\"center\">" + Math.Max(1, l_Elapsed / (60 * 60)).ToString() + " hour(s) ago</align>";
+                long l_Elapsed = Time.UnixTimeNow() - Time.ToUnixTime(RequestTime.Value);
+                if (l_Elapsed < 60 * 60)
+                    Tooltip += "\n<align=\"center\">" + Math.Max(1, l_Elapsed / 60) + " minute(s) ago</align>";
+                else if (l_Elapsed < 60 * 60 * 24)
+                    Tooltip += "\n<align=\"center\">" + Math.Max(1, l_Elapsed / (60 * 60)) + " hour(s) ago</align>";
                 else
-                    Tooltip += "\n<align=\"center\">" + Math.Max(1, l_Elapsed / (60 * 60 * 24)).ToString() + " day(s) ago</align>";
+                    Tooltip += "\n<align=\"center\">" + Math.Max(1, l_Elapsed / (60 * 60 * 24)) + " day(s) ago</align>";
             }
 
             if (!string.IsNullOrEmpty(Message))

@@ -1,6 +1,6 @@
-﻿using Newtonsoft.Json;
+﻿using System;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using System;
 
 namespace ChatPlexMod_ChatIntegrations.Models
 {
@@ -12,8 +12,9 @@ namespace ChatPlexMod_ChatIntegrations.Models
     {
         [JsonProperty]
         public string Type = "?";
+
         [JsonProperty]
-        public bool Enabled = false;
+        public bool Enabled;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -24,7 +25,6 @@ namespace ChatPlexMod_ChatIntegrations.Models
         /// <param name="p_Serialized">Input data</param>
         public virtual void OnDeserialized(JObject p_Serialized)
         {
-
         }
     }
 }

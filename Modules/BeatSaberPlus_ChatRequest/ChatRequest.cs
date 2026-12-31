@@ -1,6 +1,16 @@
-﻿using IPA.Utilities;
+﻿using System;
 using System.Collections;
+using System.Collections.Concurrent;
+using System.IO;
 using System.Linq;
+using BeatSaberPlus_ChatRequest.Models;
+using BeatSaberPlus_ChatRequest.UI;
+using CP_SDK_BS.Game;
+using CP_SDK;
+using CP_SDK.Chat;
+using CP_SDK.UI;
+using CP_SDK.Unity;
+using HMUI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -10,43 +20,57 @@ namespace BeatSaberPlus_ChatRequest
     /// <summary>
     /// Chat Request instance
     /// </summary>
-    public partial class ChatRequest : CP_SDK.ModuleBase<ChatRequest>
+    public partial class ChatRequest : ModuleBase<ChatRequest>
     {
-        public override CP_SDK.EIModuleBaseType             Type                => CP_SDK.EIModuleBaseType.Integrated;
-        public override string                              Name                => "Chat Request";
-        public override string                              Description         => "Take song request from your chat!";
-        public override string                              DocumentationURL    => "https://github.com/hardcpp/BeatSaberPlus/wiki#chat-request";
-        public override bool                                UseChatFeatures     => true;
-        public override bool                                IsEnabled           { get => CRConfig.Instance.Enabled; set { CRConfig.Instance.Enabled = value; CRConfig.Instance.Save(); } }
-        public override CP_SDK.EIModuleBaseActivationType   ActivationType      => CP_SDK.EIModuleBaseActivationType.OnMenuSceneLoaded;
+        public override EIModuleBaseType Type => EIModuleBaseType.Integrated;
+        public override string Name => "Chat Request";
+        public override string Description => "Take song request from your chat!";
+        public override string DocumentationURL => "https://github.com/hardcpp/BeatSaberPlus/wiki#chat-request";
+        public override bool UseChatFeatures => true;
+
+        public override bool IsEnabled
+        {
+            get => CRConfig.Instance.Enabled;
+            set
+            {
+                CRConfig.Instance.Enabled = value;
+                CRConfig.Instance.Save();
+            }
+        }
+
+        public override EIModuleBaseActivationType ActivationType => EIModuleBaseActivationType.OnMenuSceneLoaded;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
 
-        private UI.SettingsLeftView     m_SettingsLeftView  = null;
-        private UI.SettingsMainView     m_SettingsMainView  = null;
-        private UI.SettingsRightView    m_SettingsRightView = null;
+        private SettingsLeftView  m_SettingsLeftView;
+        private SettingsMainView  m_SettingsMainView;
+        private SettingsRightView m_SettingsRightView;
 
         /// <summary>
         /// Create button coroutine
         /// </summary>
-        private Coroutine m_CreateButtonCoroutine = null;
+        private Coroutine m_CreateButtonCoroutine;
+
         /// <summary>
         /// Manager button
         /// </summary>
-        private Button m_ManagerButtonP = null;
+        private Button m_ManagerButtonP;
+
         /// <summary>
         /// Manager button
         /// </summary>
-        private Button m_ManagerButtonS = null;
+        private Button m_ManagerButtonS;
+
         /// <summary>
         /// Manager flow coordinator
         /// </summary>
-        private UI.ManagerViewFlowCoordinator m_ManagerViewFlowCoordinator = null;
+        private ManagerViewFlowCoordinator m_ManagerViewFlowCoordinator = null;
+
         /// <summary>
         /// Chat core instance
         /// </summary>
-        private bool m_ChatCoreAcquired = false;
+        private bool m_ChatCoreAcquired;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -59,44 +83,46 @@ namespace BeatSaberPlus_ChatRequest
             /// Create directory
             try
             {
-                var l_Path = System.IO.Path.GetDirectoryName(m_DBFilePath);
-                if (!System.IO.Directory.Exists(l_Path))
-                    System.IO.Directory.CreateDirectory(l_Path);
+                string l_Path = Path.GetDirectoryName(m_DBFilePath);
+                if (!Directory.Exists(l_Path))
+                    Directory.CreateDirectory(l_Path);
             }
-            catch (System.Exception l_Exception)
+            catch (Exception l_Exception)
             {
-                Logger.Instance.Error($"[ChatRequest][ChatRequest.OnEnable] Failed to create directory \"{System.IO.Path.GetDirectoryName(m_DBFilePath)}\"");
+                Logger.Instance.Error(
+                    $"[ChatRequest][ChatRequest.OnEnable] Failed to create directory \"{Path.GetDirectoryName(m_DBFilePath)}\"");
                 Logger.Instance.Error(l_Exception);
             }
 
             /// Try to load DB
             LoadDatabase();
-            OnQueueChanged(true, true);
+            OnQueueChanged();
 
             /// Build command table
             BuildCommandTable();
 
             /// Bind events
-            CP_SDK_BS.Game.Logic.OnMenuSceneLoaded += OnMenuSceneLoaded;
-            CP_SDK_BS.Game.Logic.OnSceneChange     += OnSceneChange;
+            Logic.OnMenuSceneLoaded += OnMenuSceneLoaded;
+            Logic.OnSceneChange     += OnSceneChange;
 
             if (!m_ChatCoreAcquired)
             {
                 /// Init chat core
                 m_ChatCoreAcquired = true;
-                CP_SDK.Chat.Service.Acquire();
+                Service.Acquire();
 
                 /// Run all services
-                CP_SDK.Chat.Service.Multiplexer.OnTextMessageReceived += ChatCoreMutiplixer_OnTextMessageReceived;
+                Service.Multiplexer.OnTextMessageReceived += ChatCoreMutiplixer_OnTextMessageReceived;
             }
 
             /// Add button
             if (m_CreateButtonCoroutine == null)
-                m_CreateButtonCoroutine = CP_SDK.Unity.MTCoroutineStarter.Start(CreateButtonCoroutine());
+                m_CreateButtonCoroutine = MTCoroutineStarter.Start(CreateButtonCoroutine());
 
             /// Set queue status
             QueueOpen = CRConfig.Instance.QueueOpen;
         }
+
         /// <summary>
         /// Disable the Module
         /// </summary>
@@ -106,24 +132,24 @@ namespace BeatSaberPlus_ChatRequest
             SaveDatabase();
 
             /// Unbind events
-            CP_SDK_BS.Game.Logic.OnMenuSceneLoaded -= OnMenuSceneLoaded;
-            CP_SDK_BS.Game.Logic.OnSceneChange     -= OnSceneChange;
+            Logic.OnMenuSceneLoaded -= OnMenuSceneLoaded;
+            Logic.OnSceneChange     -= OnSceneChange;
 
             /// Un-init chat core
             if (m_ChatCoreAcquired)
             {
                 /// Unbind services
-                CP_SDK.Chat.Service.Multiplexer.OnTextMessageReceived -= ChatCoreMutiplixer_OnTextMessageReceived;
+                Service.Multiplexer.OnTextMessageReceived -= ChatCoreMutiplixer_OnTextMessageReceived;
 
                 /// Stop all chat services
-                CP_SDK.Chat.Service.Release();
+                Service.Release();
                 m_ChatCoreAcquired = false;
             }
 
             /// Stop coroutine
             if (m_CreateButtonCoroutine != null)
             {
-                CP_SDK.Unity.MTCoroutineStarter.Stop(m_CreateButtonCoroutine);
+                MTCoroutineStarter.Stop(m_CreateButtonCoroutine);
                 m_CreateButtonCoroutine = null;
             }
 
@@ -133,17 +159,18 @@ namespace BeatSaberPlus_ChatRequest
                 GameObject.Destroy(m_ManagerButtonP.gameObject);
                 m_ManagerButtonP = null;
             }
+
             if (m_ManagerButtonS != null)
             {
                 GameObject.Destroy(m_ManagerButtonS.gameObject);
                 m_ManagerButtonS = null;
             }
 
-            CP_SDK.UI.UISystem.DestroyUI(ref m_SettingsLeftView);
-            CP_SDK.UI.UISystem.DestroyUI(ref m_SettingsMainView);
-            CP_SDK.UI.UISystem.DestroyUI(ref m_SettingsRightView);
+            UISystem.DestroyUI(ref m_SettingsLeftView);
+            UISystem.DestroyUI(ref m_SettingsMainView);
+            UISystem.DestroyUI(ref m_SettingsRightView);
 
-            UI.ManagerViewFlowCoordinator.Destroy();
+            ManagerViewFlowCoordinator.Destroy();
 
             /// Clear database
             SongQueue.Clear();
@@ -153,7 +180,7 @@ namespace BeatSaberPlus_ChatRequest
             BannedUsers.Clear();
             BannedMappers.Clear();
             Remaps.Clear();
-            m_RequestedThisSessionID = new System.Collections.Concurrent.ConcurrentBag<string>();
+            m_RequestedThisSessionID = new ConcurrentBag<string>();
         }
 
         ////////////////////////////////////////////////////////////////////////////
@@ -162,11 +189,12 @@ namespace BeatSaberPlus_ChatRequest
         /// <summary>
         /// Get Module settings UI
         /// </summary>
-        protected override (CP_SDK.UI.IViewController, CP_SDK.UI.IViewController, CP_SDK.UI.IViewController) GetSettingsViewControllersImplementation()
+        protected override (IViewController, IViewController, IViewController)
+            GetSettingsViewControllersImplementation()
         {
-            if (m_SettingsLeftView == null)     m_SettingsLeftView  = CP_SDK.UI.UISystem.CreateViewController<UI.SettingsLeftView>();
-            if (m_SettingsMainView == null)     m_SettingsMainView  = CP_SDK.UI.UISystem.CreateViewController<UI.SettingsMainView>();
-            if (m_SettingsRightView == null)    m_SettingsRightView = CP_SDK.UI.UISystem.CreateViewController<UI.SettingsRightView>();
+            if (m_SettingsLeftView  == null) m_SettingsLeftView  = UISystem.CreateViewController<SettingsLeftView>();
+            if (m_SettingsMainView  == null) m_SettingsMainView  = UISystem.CreateViewController<SettingsMainView>();
+            if (m_SettingsRightView == null) m_SettingsRightView = UISystem.CreateViewController<SettingsRightView>();
 
             return (m_SettingsMainView, m_SettingsLeftView, m_SettingsRightView);
         }
@@ -181,12 +209,12 @@ namespace BeatSaberPlus_ChatRequest
         {
             if (m_ManagerButtonP == null || !m_ManagerButtonP || m_ManagerButtonS == null || !m_ManagerButtonS)
             {
-                UI.ManagerViewFlowCoordinator.Destroy();
+                ManagerViewFlowCoordinator.Destroy();
 
                 /// Stop coroutine
                 if (m_CreateButtonCoroutine != null)
                 {
-                    CP_SDK.Unity.MTCoroutineStarter.Stop(m_CreateButtonCoroutine);
+                    MTCoroutineStarter.Stop(m_CreateButtonCoroutine);
                     m_CreateButtonCoroutine = null;
                 }
 
@@ -196,6 +224,7 @@ namespace BeatSaberPlus_ChatRequest
                     GameObject.Destroy(m_ManagerButtonP.gameObject);
                     m_ManagerButtonP = null;
                 }
+
                 if (m_ManagerButtonS != null)
                 {
                     GameObject.Destroy(m_ManagerButtonS.gameObject);
@@ -204,61 +233,64 @@ namespace BeatSaberPlus_ChatRequest
 
                 /// Add button
                 if (m_CreateButtonCoroutine == null)
-                    m_CreateButtonCoroutine = CP_SDK.Unity.MTCoroutineStarter.Start(CreateButtonCoroutine());
+                    m_CreateButtonCoroutine = MTCoroutineStarter.Start(CreateButtonCoroutine());
             }
         }
+
         /// <summary>
         /// When the active scene is changed
         /// </summary>
         /// <param name="p_Scene">New scene</param>
-        private void OnSceneChange(CP_SDK_BS.Game.Logic.ESceneType p_Scene)
+        private void OnSceneChange(Logic.ESceneType p_Scene)
         {
-            if (p_Scene == CP_SDK_BS.Game.Logic.ESceneType.Menu)
+            if (p_Scene == Logic.ESceneType.Menu)
                 UpdateButton();
-            else if (p_Scene == CP_SDK_BS.Game.Logic.ESceneType.Playing)
+            else if (p_Scene == Logic.ESceneType.Playing)
             {
                 try
                 {
-                    var l_CurrentMap    = CP_SDK_BS.Game.Logic.LevelData?.Data?.beatmapLevel;
-                    var l_Mapper        = l_CurrentMap?.allMappers?.FirstOrDefault();
+                    BeatmapLevel l_CurrentMap = Logic.LevelData?.Data?.beatmapLevel;
+                    string       l_Mapper     = l_CurrentMap?.allMappers?.FirstOrDefault();
 
                     if (m_LastPlayingLevel != l_CurrentMap)
                     {
                         m_LastPlayingLevel = l_CurrentMap;
 
                         if (CRConfig.Instance.SafeMode2)
-                            m_LastPlayingLevelResponse = $" ";
+                            m_LastPlayingLevelResponse = " ";
                         else
                             m_LastPlayingLevelResponse = $"{l_CurrentMap.songName} by {l_Mapper}";
 
-                        if (CP_SDK_BS.Game.Levels.LevelID_IsCustom(l_CurrentMap.levelID) && CP_SDK_BS.Game.Levels.TryGetHashFromLevelID(l_CurrentMap.levelID, out var l_Hash))
+                        m_LastPlayingLevelResponseLink = "";
+
+                        if (Levels.LevelID_IsCustom(l_CurrentMap.levelID) &&
+                            Levels.TryGetHashFromLevelID(l_CurrentMap.levelID, out string l_Hash))
                         {
-                            var l_CachedEntry = null as Models.SongEntry;
+                            var l_CachedEntry = null as SongEntry;
 
                             lock (SongHistory)
                                 l_CachedEntry = SongHistory.FirstOrDefault(x => x.GetLevelHash() == l_Hash);
 
                             if (l_CachedEntry == null)
                             {
-                                CP_SDK_BS.Game.BeatMapsClient.GetOnlineByHash(l_Hash, (p_Valid, p_BeatMap) =>
+                                BeatMapsClient.GetOnlineByHash(l_Hash, (p_Valid, p_BeatMap) =>
                                 {
-                                    if (   !p_Valid
-                                        || p_BeatMap == null
-                                        || l_CurrentMap != (CP_SDK_BS.Game.Logic.LevelData?.Data?.beatmapLevel ?? null)
-                                        )
+                                    if (!p_Valid
+                                     || p_BeatMap    == null
+                                     || l_CurrentMap != (Logic.LevelData?.Data?.beatmapLevel ?? null)
+                                       )
                                         return;
 
                                     m_LastPlayingLevelResponseLink = "https://beatsaver.com/maps/" + p_BeatMap.id;
                                 });
                             }
                             else if (l_CachedEntry.BeatSaver_Map != null)
-                            {
-                                m_LastPlayingLevelResponseLink = "https://beatsaver.com/maps/" + l_CachedEntry.BeatSaver_Map.id;
-                            }
+                                m_LastPlayingLevelResponseLink =
+                                    "https://beatsaver.com/maps/" + l_CachedEntry.BeatSaver_Map.id;
                         }
                     }
                 }
-                catch (System.Exception p_Exception)
+                catch (Exception p_Exception)
                 {
                     Logger.Instance.Error("ChatRequest OnSceneChange");
                     Logger.Instance.Error(p_Exception);
@@ -275,42 +307,49 @@ namespace BeatSaberPlus_ChatRequest
         /// <returns></returns>
         private IEnumerator CreateButtonCoroutine()
         {
-            var l_LevelSelectionNavigationController    = null as LevelSelectionNavigationController;
-            var l_Waiter                                = new WaitForSeconds(0.25f);
+            var l_LevelSelectionNavigationController = null as LevelSelectionNavigationController;
+            var l_Waiter                             = new WaitForSeconds(0.25f);
             while (true)
             {
                 if (!l_LevelSelectionNavigationController)
-                    l_LevelSelectionNavigationController = Resources.FindObjectsOfTypeAll<LevelSelectionNavigationController>().LastOrDefault();
+                    l_LevelSelectionNavigationController = Resources
+                        .FindObjectsOfTypeAll<LevelSelectionNavigationController>().LastOrDefault();
 
-                if (l_LevelSelectionNavigationController != null && l_LevelSelectionNavigationController.gameObject.transform.childCount >= 2)
+                if (l_LevelSelectionNavigationController                                 != null &&
+                    l_LevelSelectionNavigationController.gameObject.transform.childCount >= 2)
                     break;
 
                 yield return l_Waiter;
             }
 
-            m_ManagerButtonP = CP_SDK_BS.UI.Button.CreatePrimary(l_LevelSelectionNavigationController.transform, "Chat\nRequest", () => UI.ManagerViewFlowCoordinator.Instance().Present(), null);
+            m_ManagerButtonP = CP_SDK_BS.UI.Button.CreatePrimary(l_LevelSelectionNavigationController.transform,
+                                                                 "Chat\nRequest",
+                                                                 () => ManagerViewFlowCoordinator.Instance().Present());
             m_ManagerButtonP.transform.localPosition = new Vector3(72.50f, 41.50f - 3, 2.6f);
-            m_ManagerButtonP.transform.localScale    = new Vector3(0.8f, 0.6f, 0.8f);
+            m_ManagerButtonP.transform.localScale    = new Vector3(0.8f,   0.6f,       0.8f);
             m_ManagerButtonP.transform.SetAsFirstSibling();
             m_ManagerButtonP.gameObject.SetActive(false);
             m_ManagerButtonP.GetComponentInChildren<TextMeshProUGUI>().fontStyle = FontStyles.Normal;
 
-            m_ManagerButtonS = CP_SDK_BS.UI.Button.Create(l_LevelSelectionNavigationController.transform, "Chat\nRequest", () => UI.ManagerViewFlowCoordinator.Instance().Present(), null);
+            m_ManagerButtonS = CP_SDK_BS.UI.Button.Create(l_LevelSelectionNavigationController.transform,
+                                                          "Chat\nRequest",
+                                                          () => ManagerViewFlowCoordinator.Instance().Present());
             m_ManagerButtonS.transform.localPosition = new Vector3(72.50f, 38.50f - 3, 2.6f);
-            m_ManagerButtonS.transform.localScale    = new Vector3(0.8f, 0.6f, 0.8f);
+            m_ManagerButtonS.transform.localScale    = new Vector3(0.8f,   0.6f,       0.8f);
             m_ManagerButtonS.transform.SetAsFirstSibling();
             m_ManagerButtonS.gameObject.SetActive(true);
             m_ManagerButtonS.GetComponentInChildren<TextMeshProUGUI>().fontStyle = FontStyles.Normal;
-            m_ManagerButtonS.GetComponentInChildren<TextMeshProUGUI>().margin = new Vector4(0, 4, 0, 0);
+            m_ManagerButtonS.GetComponentInChildren<TextMeshProUGUI>().margin    = new Vector4(0, 4, 0, 0);
 
-            var l_Images = m_ManagerButtonP.GetComponentsInChildren<HMUI.ImageView>();
-            foreach (var l_Image in l_Images)
+            ImageView[] l_Images = m_ManagerButtonP.GetComponentsInChildren<ImageView>();
+            foreach (ImageView l_Image in l_Images)
             {
                 l_Image._skew = 0f;
                 l_Image.SetAllDirty();
             }
-            l_Images = m_ManagerButtonS.GetComponentsInChildren<HMUI.ImageView>();
-            foreach (var l_Image in l_Images)
+
+            l_Images = m_ManagerButtonS.GetComponentsInChildren<ImageView>();
+            foreach (ImageView l_Image in l_Images)
             {
                 l_Image._skew = 0f;
                 l_Image.SetAllDirty();
@@ -320,6 +359,7 @@ namespace BeatSaberPlus_ChatRequest
 
             m_CreateButtonCoroutine = null;
         }
+
         /// <summary>
         /// Update button text
         /// </summary>
@@ -329,10 +369,10 @@ namespace BeatSaberPlus_ChatRequest
                 return;
 
             m_ManagerButtonP.transform.localPosition = new Vector3(72.50f, 41.50f - 3, 2.6f);
-            m_ManagerButtonP.transform.localScale = new Vector3(0.8f, 0.6f, 0.8f);
+            m_ManagerButtonP.transform.localScale    = new Vector3(0.8f,   0.6f,       0.8f);
 
             m_ManagerButtonS.transform.localPosition = new Vector3(72.50f, 38.50f - 3, 2.6f);
-            m_ManagerButtonS.transform.localScale = new Vector3(0.8f, 0.6f, 0.8f);
+            m_ManagerButtonS.transform.localScale    = new Vector3(0.8f,   0.6f,       0.8f);
 
             m_ManagerButtonP.gameObject.SetActive(SongQueue.Count != 0);
             m_ManagerButtonS.gameObject.SetActive(SongQueue.Count == 0);

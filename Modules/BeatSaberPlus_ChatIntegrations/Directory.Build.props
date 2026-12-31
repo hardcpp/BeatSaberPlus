@@ -7,8 +7,8 @@
         <PluginId>BeatSaberPlus_ChatIntegrations</PluginId>
         <PluginName>BeatSaberPlus_ChatIntegrations</PluginName>
         <Authors>HardCPP</Authors>
-        <Version>6.4.5</Version>
-        <GameVersion>1.44.0</GameVersion>
+        <Version>6.5.0</Version>
+        <GameVersion>1.47.0</GameVersion>
         <Description>.</Description>
         <!--<PluginIcon></PluginIcon>-->
         <!--<ProjectSource></ProjectSource>-->
@@ -18,21 +18,21 @@
 
     <!-- Plugin Dependencies -->
     <ItemGroup>
-        <DependsOn Include="BSIPA" Version="^4.3.0" />
-        <DependsOn Include="ChatPlexSDK_BS" Version="^6.4.5" />
+        <DependsOn Include="BSIPA" Version="^4.3.0"/>
+        <DependsOn Include="ChatPlexSDK_BS" Version="^6.5.0"/>
     </ItemGroup>
 
     <!-- Plugin Load Order & Conflicts -->
     <ItemGroup>
-        <LoadAfter Include="BeatSaberPlus_Chat" />
-        <LoadAfter Include="BeatSaberPlus_ChatEmoteRain" />
-        <LoadAfter Include="BeatSaberPlus_ChatRequest" />
-        <LoadAfter Include="BeatSaberPlus_GameTweaker" />
-        <LoadAfter Include="BeatSaberPlus_MenuMusic" />
-        <LoadAfter Include="BeatSaberPlus_Multiplayer" />
-        <LoadAfter Include="BeatSaberPlus_NoteTweaker" />
-        <LoadAfter Include="BeatSaberPlus_SongChartVisualizer" />
-        <LoadAfter Include="BeatSaberPlus_SongOverlay" />
+        <LoadAfter Include="BeatSaberPlus_Chat"/>
+        <LoadAfter Include="BeatSaberPlus_ChatEmoteRain"/>
+        <LoadAfter Include="BeatSaberPlus_ChatRequest"/>
+        <LoadAfter Include="BeatSaberPlus_GameTweaker"/>
+        <LoadAfter Include="BeatSaberPlus_MenuMusic"/>
+        <LoadAfter Include="BeatSaberPlus_Multiplayer"/>
+        <LoadAfter Include="BeatSaberPlus_NoteTweaker"/>
+        <LoadAfter Include="BeatSaberPlus_SongChartVisualizer"/>
+        <LoadAfter Include="BeatSaberPlus_SongOverlay"/>
     </ItemGroup>
 
     <PropertyGroup>
@@ -45,8 +45,8 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <OutputCopy Include="$(OutputPath)\$(TargetFileName)" OutputPath="Plugins\$(TargetFileName)" />
-        <OutputCopy Include="$(OutputPath)\$(TargetName).pdb" OutputPath="Plugins\$(TargetName).pdb" />
+        <OutputCopy Include="$(OutputPath)\$(TargetFileName)" OutputPath="Plugins\$(TargetFileName)"/>
+        <OutputCopy Include="$(OutputPath)\$(TargetName).pdb" OutputPath="Plugins\$(TargetName).pdb"/>
     </ItemGroup>
 
 </Project>
